@@ -43,28 +43,14 @@
         }
     </style>
     <button class="print_btn" onclick="generatePDF()">طباعة<i class="fa-solid fa-print"></i></button>
+    <button class="print_btn" style="background-color: #28a745;" onclick="exportTableToExcel('emp-report-table', 'تقرير_بيانات_الموظفين_{{ $currentMonth }}')">
+        أكسل <i class="fa-solid fa-file-excel"></i>
+    </button>
     <button class="print_btn" onclick="window.location.href='{{ url('emps') }}'">
         عودة <i class="fa-solid fa-arrow-right"></i>
     </button>
     <div class="printable-content">
-        <div class="header">
-            <div class="company-info company-info-right">
-                <h2> مطعم الجمار الرابع لتقديم الوجبات </h2>
-                <p>ابو عريش
-                    حي الروضة
-                    شارع الامير محمد بن ناصر </p>
-
-            </div>
-            <div class="logo">
-
-                <img src="{{ asset('assets/img/jammar2.png') }}" alt="Logo">
-            </div>
-            <div class="company-info company-info-left">
-                <p>سجل تجاري رقم 5901719945</p>
-                <p>الرقم الضريبي 310767346400003</p>
-
-            </div>
-        </div>
+                @include('components.report-header')
         <h3>تقرير بيانات الموظفين لشهر:
             <?php
             // الحصول على التاريخ قبل أسبوع
@@ -76,7 +62,7 @@
             echo $currentMonth;
             ?>
         </h3>
-        <table>
+        <table id="emp-report-table">
             <thead>
                 <tr>
                     <th>رقم الموظف</th>

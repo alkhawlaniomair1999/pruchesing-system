@@ -68,6 +68,33 @@
     </div>
 
     <h2>جدول عرض البيانات</h2>
+
+    {{-- شريط البحث بالتاريخ --}}
+    <form method="GET" action="{{ url()->current() }}" style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="font-size:13px; font-weight:600;">من تاريخ:</label>
+            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
+                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="font-size:13px; font-weight:600;">إلى تاريخ:</label>
+            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}"
+                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding:8px 20px; border-radius:6px;">
+            <i class="fa-solid fa-search"></i> بحث
+        </button>
+        @if(!empty($searched))
+        <a href="{{ url()->current() }}" class="btn btn-secondary" style="padding:8px 16px; border-radius:6px; text-decoration:none;">
+            <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
+        </a>
+        @endif
+    </form>
+
+    @if($searched && $proc->isEmpty())
+        <div class="alert alert-warning">لا توجد سجلات في الفترة المحددة.</div>
+    @endif
+
     <input type="text" class="search-input" placeholder="بحث في السندات..." onkeyup="searchTable(this, 'pro-table')">
     <table id="pro-table">
         <thead>
@@ -82,7 +109,7 @@
             </tr>
         </thead>
         <tbody>
-            @if (isset($proc))
+            @if($searched)
                 @foreach ($proc as $p)
                     <tr>
                         <td>{{ $p->id }}</td>
@@ -109,14 +136,22 @@
                             <button class="btn btn-success"
                                 onclick="window.location.href='/pay/printpay/{{ $p->id }}'">
                                 طباعة <i class="fa-solid fa-print"></i>
-
+                            </button>
                         </td>
                     </tr>
                 @endforeach
+            @else
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#888;">
+                        <i class="fa-solid fa-calendar-days" style="font-size:24px; display:block; margin-bottom:8px;"></i>
+                        يرجى تحديد الفترة الزمنية والضغط على "بحث" لعرض البيانات
+                    </td>
+                </tr>
             @endif
         </tbody>
     </table>
     <div class="pagination" id="pro-pagination"></div>
+
 
     <!-- HTML للنموذج المنبثق -->
     <div id="editModal" class="modal">

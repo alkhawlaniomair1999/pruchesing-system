@@ -7,73 +7,17 @@
     تقارير
 @endsection
 @section('main')
-    <style>
-.page-border {
-        border: 5px solid #000; /* تحديد الحدود بعرض 5 بكسل */
-        padding: 15px; /* مسافة داخلية بين الحدود والمحتوى */
-        margin: 10px auto; /* ضبط الهوامش */
-        width: 100%;
-        box-sizing: border-box; /* ضمان احتساب الحواف مع الحجم الكلي */
-    }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #000;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-        }
-
-        .company-info {
-            width: 45%;
-        }
-
-        .company-info-right {
-            text-align: right;
-            direction: rtl;
-        }
-
-        .company-info-left {
-            text-align: left;
-            direction: ltr;
-        }
-
-        .logo {
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .logo img {
-            max-width: 120px;
-            height: auto;
-        }
-    </style>
     <button class="print_btn" onclick="generatePDF()">طباعة<i class="fa-solid fa-print"></i></button>
+    <button class="print_btn" style="background-color: #28a745;" onclick="exportTableToExcel('monthly-report-table', 'تقرير_شهري_{{ $month }}_{{ $year }}')">
+        أكسل <i class="fa-solid fa-file-excel"></i>
+    </button>
     <button class="print_btn" onclick="window.location.href='{{ url('reports') }}'">
         عودة <i class="fa-solid fa-arrow-right"></i>
     </button>
     <div class="printable-content">
-        <div class="header">
-            <div class="company-info company-info-right">
-                <h2> مطعم الجمار الرابع لتقديم الوجبات </h2>
-                <p>ابو عريش
-                    حي الروضة
-                    شارع الامير محمد بن ناصر </p>
-
-            </div>
-            <div class="logo">
-
-                <img src="{{ asset('assets/img/jammar2.png') }}" alt="Logo">
-            </div>
-            <div class="company-info company-info-left">
-                <p>سجل تجاري رقم 5901719945</p>
-                <p>الرقم الضريبي 310767346400003</p>
-
-            </div>
-        </div>
+        @include('components.report-header')
         <h2>تقرير شهر: {{ $month }}/{{ $year }}</h2>
-        <table class="printable-content">
+        <table class="printable-content" id="monthly-report-table">
             <thead>
                 <tr>
                     <th>الصنف</th>
@@ -87,7 +31,71 @@
                 </tr>
             </thead>
             <tbody>
-                @if (isset($items))
+                @php
+                    $colCount = 2 + (isset($branches) ? $branches->count() : 0);
+                @endphp
+                @if (isset($departments) && $departments->isNotEmpty())
+                    @foreach ($departments as $dept)
+                        <tr class="dept-header">
+                            <th colspan="{{ $colCount }}">قسم: {{ $dept->name }}</th>
+                        </tr>
+                        @php
+                            $deptTotal = 0;
+                            $deptBranchTotals = [];
+                            if (isset($branches)) {
+                                foreach ($branches as $b) {
+                                    $deptBranchTotals[$b->id] = 0;
+                                }
+                            }
+                        @endphp
+                        @foreach ($dept->items as $i)
+                            @php
+                                $total = 0;
+                            @endphp
+                            <tr>
+                                <td>{{ $i->item }}</td>
+                                @foreach ($details as $d)
+                                    @if ($d->item_id == $i->id)
+                                        @php
+                                            $total += $d->total;
+                                        @endphp
+                                    @endif
+                                @endforeach
+                                @php
+                                    $deptTotal += $total;
+                                @endphp
+                                <td>{{ $total }}</td>
+                                @if (isset($branches))
+                                    @foreach ($branches as $b)
+                                        @php
+                                            $branchItemTotal = 0;
+                                        @endphp
+                                        @foreach ($details as $d)
+                                            @if ($d->item_id == $i->id && $d->branch_id == $b->id)
+                                                @php
+                                                    $branchItemTotal += $d->total;
+                                                @endphp
+                                            @endif
+                                        @endforeach
+                                        @php
+                                            $deptBranchTotals[$b->id] += $branchItemTotal;
+                                        @endphp
+                                        <td>{{ $branchItemTotal }}</td>
+                                    @endforeach
+                                @endif
+                            </tr>
+                        @endforeach
+                        <tr class="dept-total">
+                            <th>إجمالي {{ $dept->name }}</th>
+                            <th>{{ $deptTotal }}</th>
+                            @if (isset($branches))
+                                @foreach ($branches as $b)
+                                    <th>{{ $deptBranchTotals[$b->id] ?? 0 }}</th>
+                                @endforeach
+                            @endif
+                        </tr>
+                    @endforeach
+                @elseif (isset($items))
                     @foreach ($items as $i)
                         @php
                             $total = 0;

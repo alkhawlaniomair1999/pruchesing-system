@@ -1,33 +1,42 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Models\Suppliers;
 use App\Models\accounts;
 use App\Models\Branch;
-use App\Models\sys_procs;
-use App\Models\SupplyDetail;
 use App\Models\FinancialOperation;
+use App\Models\Suppliers;
+use App\Models\SupplyDetail;
 use App\Models\SystemOperation;
-use Illuminate\Http\Request;
 use Exception;
+use Illuminate\Http\Request;
 
 class SuppliersController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         try {
             $suppliers = Suppliers::all();
             $accounts = accounts::all();
             $Branch = Branch::all();
-            $proc = SupplyDetail::all();
 
-            SystemOperation::create([
-                'user_id' => auth('web')->id(),
-                'operation_type' => 'عرض ',
-                'details' => 'عرض صفحة قائمة التوريد',
-            ]);
+            $proc = collect();
+            $dateFrom = $request->input('date_from');
+            $dateTo = $request->input('date_to');
+            $searched = $request->hasAny(['date_from', 'date_to']);
 
-            return view('supply', compact('suppliers', 'accounts', 'Branch', 'proc'));
+            if ($searched && ($dateFrom || $dateTo)) {
+                $query = SupplyDetail::query();
+                if ($dateFrom) {
+                    $query->whereDate('date', '>=', $dateFrom);
+                }
+                if ($dateTo) {
+                    $query->whereDate('date', '<=', $dateTo);
+                }
+                $proc = $query->orderBy('date', 'desc')->get();
+            }
+
+            return view('supply', compact('suppliers', 'accounts', 'Branch', 'proc', 'dateFrom', 'dateTo', 'searched'));
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'حدث خطأ أثناء جلب البيانات.');
         }
@@ -62,6 +71,7 @@ class SuppliersController extends Controller
     {
         try {
             $data['supplier'] = $request->supplier;
+            $data['tax_number'] = $request->tax_number;
             $data['debt'] = $request->debt;
             $data['credit'] = $request->credit;
             $data['balance'] = $request->debt - $request->credit;
@@ -93,6 +103,7 @@ class SuppliersController extends Controller
     {
         try {
             $s1['supplier'] = $request->newName;
+            $s1['tax_number'] = $request->tax_number;
             Suppliers::where('id', $request->id)->update($s1);
 
             SystemOperation::create([
@@ -127,7 +138,7 @@ class SuppliersController extends Controller
     public function storeSupply(Request $request)
     {
         try {
-            $supply = new SupplyDetail();
+            $supply = new SupplyDetail;
             $supply->supplier_id = $request->supplier_id;
             $supply->amount = $request->amount;
             $supply->payment_type = $request->payment_type;
@@ -154,12 +165,12 @@ class SuppliersController extends Controller
                     'debit' => $request->amount,
                     'credit' => 0,
                     'balance' => $account->balance,
-                    'details' => 'توريد من المورد ID: ' . $request->supplier_id,
+                    'details' => 'توريد من المورد ID: '.$request->supplier_id,
                     'user_id' => auth('web')->id(),
                 ]);
 
                 $supply->account_name = $request->account_name;
-            } else if ($request->payment_type == 'credit') {
+            } elseif ($request->payment_type == 'credit') {
                 $supplier = Suppliers::find($request->supplier_id);
                 $supplier->credit += $request->amount;
                 $supplier->balance -= $request->amount;
@@ -184,9 +195,9 @@ class SuppliersController extends Controller
             SystemOperation::create([
                 'user_id' => auth('web')->id(),
                 'operation_type' => 'إضافة',
-                'details' => 'إضافة عملية توريد - المورد: ' . $request->supplier_id .
-                             ', المبلغ: ' . $request->amount .
-                             ', نوع الدفع: ' . $request->payment_type,
+                'details' => 'إضافة عملية توريد - المورد: '.$request->supplier_id.
+                             ', المبلغ: '.$request->amount.
+                             ', نوع الدفع: '.$request->payment_type,
                 'status' => 'successful',
             ]);
 
@@ -256,12 +267,12 @@ class SuppliersController extends Controller
                         'debit' => $request->amount,
                         'credit' => 0,
                         'balance' => $account->balance,
-                        'details' => 'تعديل توريد من المورد ID: ' . $request->supplier_id,
+                        'details' => 'تعديل توريد من المورد ID: '.$request->supplier_id,
                         'user_id' => auth('web')->id(),
                     ]);
 
                     $supply->account_name = $request->account_name;
-                } else if ($request->payment_type == 'credit') {
+                } elseif ($request->payment_type == 'credit') {
                     if ($supply->supplier_id == $request->supplier_id) {
                         $supplier = Suppliers::findOrFail($request->supplier_id);
                         $supplier->balance += $supply->amount;
@@ -291,7 +302,6 @@ class SuppliersController extends Controller
                         'balance' => $supplier->balance,
                         'details' => 'تعديل توريد آجلاً',
                         'user_id' => auth('web')->id(),
-                        
 
                     ]);
                 }
@@ -326,7 +336,7 @@ class SuppliersController extends Controller
                     'debit' => $request->amount,
                     'credit' => 0,
                     'balance' => $account->balance,
-                    'details' => 'تعديل توريد من المورد ID: ' . $request->supplier_id,
+                    'details' => 'تعديل توريد من المورد ID: '.$request->supplier_id,
                     'user_id' => auth('web')->id(),
                 ]);
 
@@ -363,7 +373,7 @@ class SuppliersController extends Controller
                     'debit' => $request->amount,
                     'credit' => 0,
                     'balance' => $account->balance,
-                    'details' => 'تعديل توريد من المورد ID: ' . $request->supplier_id,
+                    'details' => 'تعديل توريد من المورد ID: '.$request->supplier_id,
                     'user_id' => auth('web')->id(),
                 ]);
 
@@ -403,7 +413,7 @@ class SuppliersController extends Controller
                     ->where('related_type', 'Account')
                     ->where('operation_type', 'توريد نقداً')
                     ->delete();
-            } else if ($supply->payment_type == 'credit') {
+            } elseif ($supply->payment_type == 'credit') {
                 $supplier = Suppliers::find($supply->supplier_id);
 
                 $supplier->credit -= $supply->amount;
@@ -425,8 +435,9 @@ class SuppliersController extends Controller
             $supply = SupplyDetail::find($id);
             if ($supply->payment_type == 'cash') {
                 $account = accounts::find($supply->account_name);
-                return view('print.print_supply', compact('supply','account'));
-            }else{
+
+                return view('print.print_supply', compact('supply', 'account'));
+            } else {
                 return view('print.print_supply', compact('supply'));
             }
         } catch (Exception $e) {

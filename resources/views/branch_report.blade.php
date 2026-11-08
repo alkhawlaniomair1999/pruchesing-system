@@ -7,64 +7,15 @@
     تقارير
 @endsection
 @section('main')
-    <style>
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #000;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-        }
-
-        .company-info {
-            width: 45%;
-        }
-
-        .company-info-right {
-            text-align: right;
-            direction: rtl;
-        }
-
-        .company-info-left {
-            text-align: left;
-            direction: ltr;
-        }
-
-        .logo {
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .logo img {
-            max-width: 120px;
-            height: auto;
-        }
-    </style>
     <button class="print_btn" onclick="generatePDF()">طباعة<i class="fa-solid fa-print"></i></button>
+    <button class="print_btn" style="background-color: #28a745;" onclick="exportTableToExcel('branch-report-table', 'تقرير_عمليات_كاشير_الفرع_{{ $month }}_{{ $year }}')">
+        أكسل <i class="fa-solid fa-file-excel"></i>
+    </button>
     <button class="print_btn" onclick="window.location.href='{{ url('reports') }}'">
         عودة <i class="fa-solid fa-arrow-right"></i>
     </button>
     <div class="printable-content">
-        <div class="header">
-            <div class="company-info company-info-right">
-                <h2> مطعم الجمار الرابع لتقديم الوجبات </h2>
-                <p>ابو عريش
-                    حي الروضة
-                    شارع الامير محمد بن ناصر </p>
-
-            </div>
-            <div class="logo">
-
-                <img src="{{ asset('assets/img/jammar2.png') }}" alt="Logo">
-            </div>
-            <div class="company-info company-info-left">
-                <p>سجل تجاري رقم 5901719945</p>
-                <p>الرقم الضريبي 310767346400003</p>
-
-            </div>
-        </div>
+        @include('components.report-header')
 
         <h2>تقرير عمليات الكاشير لفرع:
             @if (isset($branches))
@@ -141,7 +92,7 @@
 
 
 
-        <table>
+        <table id="branch-report-table">
             <thead>
                 <tr>
                     <th>التاريخ</th>

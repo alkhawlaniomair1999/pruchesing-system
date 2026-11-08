@@ -56,6 +56,7 @@ function sortTable(columnIndex, tableId) {
 function paginateTable(tableId, paginationId, rowsPerPage = 5) {
     const table = document.getElementById(tableId);
     const pagination = document.getElementById(paginationId);
+    if (!table || !pagination) return;
     const rows = Array.from(table.rows).slice(1);
     const pageCount = Math.ceil(rows.length / rowsPerPage);
     let currentPage = 1;
@@ -88,8 +89,10 @@ function paginateTable(tableId, paginationId, rowsPerPage = 5) {
 document.addEventListener('DOMContentLoaded', () => {
     paginateTable('branches-table', 'branches-pagination');
     paginateTable('accounts-table', 'accounts-pagination');
-    paginateTable('categories-table', 'categories-pagination');
     paginateTable('casher-table', 'casher-pagination');
+    paginateTable('suppliers-table', 'suppliers-pagination', 15);
+    paginateTable('departments-table', 'departments-pagination', 10);
+    paginateTable('units-table', 'units-pagination', 10);
     paginateTable('pro-table', 'pro-pagination');
     paginateTable('sys-table', 'sys-pagination');
     paginateTable('receipt-table', 'receipt-pagination');
@@ -152,4 +155,48 @@ setTimeout(function() {
 
 var today = new Date();
 var dateField = document.getElementById('date');
-dateField.value = today.toISOString().split('T')[0];
+if (dateField) {
+    dateField.value = today.toISOString().split('T')[0];
+}
+
+// دالة تصدير أي جدول إلى ملف أكسل (Excel)
+function exportTableToExcel(tableID, filename = 'excel_data') {
+    if (typeof XLSX === 'undefined') {
+        alert('مكتبة تصدير الإكسل غير محملة، يرجى التأكد من الاتصال بالإنترنت وإعادة المحاولة.');
+        return;
+    }
+
+    const table = document.getElementById(tableID);
+    if (!table) {
+        alert('لم يتم العثور على الجدول المطلوب تصديره!');
+        return;
+    }
+
+    // نسخ الجدول لعدم التأثير على الجدول الأصلي
+    const clone = table.cloneNode(true);
+
+    // إظهار كافة الصفوف في النسخة إذا كانت مخفية بسبب بحث أو ترقيم
+    const rows = clone.querySelectorAll('tr');
+    rows.forEach(row => {
+        row.style.display = '';
+    });
+
+    // إزالة أزرار العمليات غير المرغوبة من التصدير
+    clone.querySelectorAll('.action-buttons, .no-export, .btn, button').forEach(el => el.remove());
+
+    const workbook = XLSX.utils.table_to_book(clone, {
+        sheet: "التقرير",
+        raw: false
+    });
+
+    // ضبط اتجاه الورقة من اليمين إلى اليسار للغة العربية RTL
+    if (!workbook.Workbook) workbook.Workbook = {};
+    if (!workbook.Workbook.Views) workbook.Workbook.Views = [{}];
+    workbook.Workbook.Views[0].RTL = true;
+    if (workbook.Sheets["التقرير"]) {
+        workbook.Sheets["التقرير"]['!dir'] = 'rtl';
+    }
+
+    XLSX.writeFile(workbook, `${filename}.xlsx`);
+}
+

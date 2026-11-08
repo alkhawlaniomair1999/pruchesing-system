@@ -8,83 +8,21 @@
 @endsection
 @section('main')
     <style>
-        .page-border {
-            border: 5px solid #000;
-            /* تحديد الحدود بعرض 5 بكسل */
-            padding: 15px;
-            /* مسافة داخلية بين الحدود والمحتوى */
-            margin: 10px auto;
-            /* ضبط الهوامش */
-            width: 100%;
-            box-sizing: border-box;
-            /* ضمان احتساب الحواف مع الحجم الكلي */
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #000;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-        }
-
-        .company-info {
-            width: 45%;
-        }
-
-        .company-info-right {
-            text-align: right;
-            direction: rtl;
-        }
-
-        .company-info-left {
-            text-align: left;
-            direction: ltr;
-        }
-
-        .logo {
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .logo img {
-            max-width: 120px;
-            height: auto;
-        }
-
         th,
         td {
             border: 1px solid #000;
             text-align: center;
         }
     </style>
-    <button class="print_btn"
+    <button class="print_btn" onclick="window.print()">طباعة<i class="fa-solid fa-print"></i></button>
+    <button class="print_btn" style="background-color: #28a745;"
         onclick="exportTableToExcel('tableID', 'تقرير المخزون {{ $month }}/{{ $year }}')">
         أكسل <i class="fa-solid fa-file-excel"></i></button>
     <button class="print_btn" onclick="window.location.href='{{ url('reports') }}'">
         عودة <i class="fa-solid fa-arrow-right"></i>
     </button>
     <div class="printable-content">
-        <div class="header">
-            <div class="company-info company-info-right">
-                <h2> مطعم الجمار الرابع لتقديم الوجبات </h2>
-                <p>ابو عريش
-                    حي الروضة
-                    شارع الامير محمد بن ناصر </p>
-
-            </div>
-            <div class="logo">
-
-                <img src="{{ asset('assets/img/jammar2.png') }}" alt="Logo">
-            </div>
-            <div class="company-info company-info-left">
-                <p>سجل تجاري رقم 5901719945</p>
-                <p>الرقم الضريبي 310767346400003</p>
-
-            </div>
-        </div>
+        @include('components.report-header')
         <h2>تقرير المخزون لشهر: {{ $year }}/{{ $month }}</h2>
         <table class="printable-content" id="tableID">
             <thead>
@@ -144,6 +82,7 @@
                                 $total = 0;
                                 $count = 0;
                                 $sum_total = [];
+                                $last_inv = [];
                                 $total_total = 0;
                             @endphp
                             <td>{{ $i->item }}</td>
@@ -151,17 +90,18 @@
                                 @foreach ($branches as $b)
                                     @php
                                         $sum_total[$b->id] = 0;
+                                        $last_inv[$b->id] = 0;
                                     @endphp
                                 @endforeach
                                 @foreach ($branches as $b)
-                                    @if (isset($inventories))
-                                        @foreach ($inventories as $inv)
-                                            @if ($inv->branch_id == $b->id && $inv->item_id == $i->id)
-                                                <td>{{ $inv->first_inventory }}</td>
+                                    @if (isset($prevInventories))
+                                        @foreach ($prevInventories as $prevInv)
+                                            @if ($prevInv->branch_id == $b->id && $prevInv->item_id == $i->id)
+                                                <td>{{ $prevInv->last_inventory }}</td>
                                                 @php
-                                                    $total += $inv->first_inventory;
-                                                    $total_total += $inv->first_inventory;
-                                                    $sum_total[$b->id] += $inv->first_inventory;
+                                                    $total += $prevInv->last_inventory;
+                                                    $total_total += $prevInv->last_inventory;
+                                                    $sum_total[$b->id] += $prevInv->last_inventory;
                                                 @endphp
                                             @else
                                                 @php
@@ -170,7 +110,7 @@
                                             @endif
                                         @endforeach
                                     @endif
-                                    @if ($count == count($inventories))
+                                    @if (!isset($prevInventories) || $count == count($prevInventories))
                                         <td></td>
                                     @endif
                                     @php
@@ -220,6 +160,7 @@
                                                 <td>{{ $inv->last_inventory }}</td>
                                                 @php
                                                     $total += $inv->last_inventory;
+                                                    $last_inv[$b->id] += $inv->last_inventory;
                                                 @endphp
                                             @else
                                                 @php
@@ -240,26 +181,11 @@
                                     $total = 0;
                                 @endphp
                                 @foreach ($branches as $b)
-                                    @if (isset($inventories))
-                                        @foreach ($inventories as $inv)
-                                            @if ($inv->branch_id == $b->id && $inv->item_id == $i->id)
-                                                <td>{{ $sum_total[$b->id] - $inv->last_inventory }}</td>
-                                                @php
-                                                    $total += $sum_total[$b->id] - $inv->last_inventory;
-                                                @endphp
-                                            @else
-                                                @php
-                                                    $count += 1;
-                                                @endphp
-                                            @endif
-                                        @endforeach
-                                    @endif
-                                    @if ($count == count($inventories))
-                                        <td></td>
-                                    @endif
                                     @php
-                                        $count = 0;
+                                        $branch_out = $sum_total[$b->id] - $last_inv[$b->id];
+                                        $total += $branch_out;
                                     @endphp
+                                    <td>{{ $branch_out }}</td>
                                 @endforeach
                                 <td>{{ $total }}</td>
                                 @php
@@ -283,6 +209,13 @@
             const workbook = XLSX.utils.table_to_book(table, {
                 sheet: "Sheet1"
             });
+
+            if (!workbook.Workbook) workbook.Workbook = {};
+            if (!workbook.Workbook.Views) workbook.Workbook.Views = [{}];
+            workbook.Workbook.Views[0].RTL = true;
+            if (workbook.Sheets["Sheet1"]) {
+                workbook.Sheets["Sheet1"]['!dir'] = 'rtl';
+            }
 
             // احفظ الملف
             XLSX.writeFile(workbook, `${filename}.xlsx`);

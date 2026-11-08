@@ -1,11 +1,11 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Models\accounts;
 use App\Models\items;
 use App\Models\SystemOperation;
-use Illuminate\Http\Request;
 use Exception;
+use Illuminate\Http\Request;
 
 class ItemsController extends Controller
 {
@@ -25,12 +25,14 @@ class ItemsController extends Controller
             $data = $request->category_name;
             $item = items::create([
                 'item' => $data,
+                'department_id' => $request->department_id,
+                'unit_id' => $request->unit_id ?: null,
             ]);
 
             SystemOperation::create([
                 'user_id' => auth()->id(),
                 'operation_type' => 'إضافة',
-                'details' => 'إضافة عنصر جديد: ' . $item->item,
+                'details' => 'إضافة عنصر جديد: '.$item->item,
                 'status' => 'successful',
             ]);
 
@@ -54,12 +56,18 @@ class ItemsController extends Controller
     {
         try {
             $b1['item'] = $request->newName;
+            if ($request->filled('department_id')) {
+                $b1['department_id'] = $request->department_id;
+            }
+            if ($request->has('unit_id')) {
+                $b1['unit_id'] = $request->unit_id ?: null;
+            }
             items::where('id', $request->id)->update($b1);
 
             SystemOperation::create([
                 'user_id' => auth()->id(),
                 'operation_type' => 'تعديل',
-                'details' => 'تعديل عنصر: ' . $request->newName,
+                'details' => 'تعديل عنصر: '.$request->newName,
                 'status' => 'successful',
             ]);
 
@@ -79,7 +87,7 @@ class ItemsController extends Controller
             SystemOperation::create([
                 'user_id' => auth()->id(),
                 'operation_type' => 'حذف',
-                'details' => 'حذف عنصر: ' . $itemName,
+                'details' => 'حذف عنصر: '.$itemName,
                 'status' => 'successful',
             ]);
 

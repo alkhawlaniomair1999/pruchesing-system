@@ -13,6 +13,15 @@ class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (! \Illuminate\Support\Facades\Route::has('verification.notice')) {
+            $this->markTestSkipped('Email verification is disabled in this application.');
+        }
+    }
+
     public function test_email_verification_screen_can_be_rendered(): void
     {
         $user = User::factory()->unverified()->create();

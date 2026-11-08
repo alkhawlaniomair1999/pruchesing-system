@@ -11,14 +11,30 @@ use Exception;
 
 class PayController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         try {
             $suppliers = Suppliers::all();
             $accounts = accounts::all();
             $Branch = Branch::all();
-            $proc = Payment::all();
-            return view('pay', compact('suppliers', 'accounts', 'Branch', 'proc'));
+
+            $proc = collect();
+            $dateFrom = $request->input('date_from');
+            $dateTo   = $request->input('date_to');
+            $searched = $request->hasAny(['date_from', 'date_to']);
+
+            if ($searched && ($dateFrom || $dateTo)) {
+                $query = Payment::query();
+                if ($dateFrom) {
+                    $query->whereDate('date', '>=', $dateFrom);
+                }
+                if ($dateTo) {
+                    $query->whereDate('date', '<=', $dateTo);
+                }
+                $proc = $query->orderBy('date', 'desc')->get();
+            }
+
+            return view('pay', compact('suppliers', 'accounts', 'Branch', 'proc', 'dateFrom', 'dateTo', 'searched'));
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'حدث خطأ أثناء جلب البيانات.');
         }

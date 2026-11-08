@@ -1,11 +1,12 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\accounts;
 use App\Models\Branch;
 use App\Models\SystemOperation;
-use Illuminate\Http\Request;
 use Exception;
+use Illuminate\Http\Request;
 
 class AccountsController extends Controller
 {
@@ -25,19 +26,20 @@ class AccountsController extends Controller
             $data = $request->account_name;
             $d_branch = $request->branch;
             $d_type = $request->type;
+            $openingBalance = (float) ($request->opening_balance ?? 0);
             $account = accounts::create([
                 'account' => $data,
-                'debt' => 0,
+                'debt' => $openingBalance,
                 'credit' => 0,
-                'balance' => 0,
+                'balance' => $openingBalance,
                 'branch_id' => $d_branch,
                 'type' => $d_type,
             ]);
-            $br = Branch::where('id',$d_branch)->first();
+            $br = Branch::where('id', $d_branch)->first();
             SystemOperation::create([
                 'user_id' => auth()->id(),
                 'operation_type' => 'إضافة',
-                'details' => 'إضافة حساب جديد: ' . $account->account . ', الفرع: ' . $br->branch ,
+                'details' => 'إضافة حساب جديد: '.$account->account.', الفرع: '.$br->branch.', الرصيد الافتتاحي: '.$openingBalance,
                 'status' => 'successful',
             ]);
 
@@ -68,7 +70,7 @@ class AccountsController extends Controller
             SystemOperation::create([
                 'user_id' => auth()->id(),
                 'operation_type' => 'تعديل',
-                'details' => 'تعديل حساب: ' . $request->newName . ', النوع الجديد: ' . $request->type,
+                'details' => 'تعديل حساب: '.$request->newName.', النوع الجديد: '.$request->type,
                 'status' => 'successful',
             ]);
 
@@ -88,7 +90,7 @@ class AccountsController extends Controller
             SystemOperation::create([
                 'user_id' => auth()->id(),
                 'operation_type' => 'حذف',
-                'details' => 'حذف حساب: ' . $accountName,
+                'details' => 'حذف حساب: '.$accountName,
                 'status' => 'successful',
             ]);
 

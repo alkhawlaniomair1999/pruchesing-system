@@ -72,6 +72,33 @@
         </form>
     </div>
     <h2>جدول عرض البيانات</h2>
+
+    {{-- شريط البحث بالتاريخ --}}
+    <form method="GET" action="{{ url()->current() }}" style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="font-size:13px; font-weight:600;">من تاريخ:</label>
+            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
+                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="font-size:13px; font-weight:600;">إلى تاريخ:</label>
+            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}"
+                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding:8px 20px; border-radius:6px;">
+            <i class="fa-solid fa-search"></i> بحث
+        </button>
+        @if(!empty($searched))
+        <a href="{{ url()->current() }}" class="btn btn-secondary" style="padding:8px 16px; border-radius:6px; text-decoration:none;">
+            <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
+        </a>
+        @endif
+    </form>
+
+    @if($searched && $casher_proc->isEmpty())
+        <div class="alert alert-warning">لا توجد سجلات في الفترة المحددة.</div>
+    @endif
+
     <input type="text" class="search-input" placeholder="بحث في بيانات الكواشير..."
         onkeyup="searchTable(this, 'categories-table')">
     <table id="categories-table">
@@ -90,7 +117,7 @@
             </tr>
         </thead>
         <tbody>
-            @if (isset($casher_proc))
+            @if($searched)
                 @foreach ($casher_proc as $d)
                     <tr>
                         <td>{{ $d->id }}</td>
@@ -105,14 +132,11 @@
                             @endif
                         @endforeach
                         <td>{{ $d->total }}</td>
-
                         <td>{{ $d->bank }}</td>
                         <td>{{ $d->cash }}</td>
                         <td>{{ $d->out }}</td>
                         <td>{{ $d->plus }}</td>
                         <td>{{ $d->date }}</td>
-
-
                         <td class="action-buttons">
                             <button class="edit-btn" onclick="openModal(this)">تعديل<i
                                     class="fa-solid fa-pen-to-square"></i></button>
@@ -121,10 +145,18 @@
                         </td>
                     </tr>
                 @endforeach
+            @else
+                <tr>
+                    <td colspan="10" style="text-align:center; padding:30px; color:#888;">
+                        <i class="fa-solid fa-calendar-days" style="font-size:24px; display:block; margin-bottom:8px;"></i>
+                        يرجى تحديد الفترة الزمنية والضغط على "بحث" لعرض البيانات
+                    </td>
+                </tr>
             @endif
         </tbody>
     </table>
     <div class="pagination" id="categories-pagination"></div>
+
 
     <!-- HTML للنموذج المنبثق -->
     <div id="editModal" class="modal">

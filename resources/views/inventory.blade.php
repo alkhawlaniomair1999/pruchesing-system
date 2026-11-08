@@ -69,16 +69,8 @@
                     </select>
                 </div>
                 <div class="custom-form-group fourth-width">
-                    <label for="first_inventory">رصيد اول المدة:</label>
-                    <input type="number" id="first_inventory" name="first_inventory">
-                </div>
-                <div class="custom-form-group fourth-width">
                     <label for="last_inventory">رصيد اخر المدة:</label>
                     <input type="number" id="last_inventory" name="last_inventory">
-                </div>
-                <div class="custom-form-group fourth-width">
-                    <label for="inventory_out"> المنصرف:</label>
-                    <input type="number" id="inventory_out" name="inventory_out">
                 </div>
             </div>
             <div class="custom-form-group">
@@ -88,6 +80,33 @@
     </div>
     <br><br>
     <h2>جدول عرض البيانات</h2>
+
+    {{-- شريط البحث بالتاريخ للمخزون --}}
+    <form method="GET" action="{{ url()->current() }}" style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="font-size:13px; font-weight:600;">من تاريخ:</label>
+            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
+                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="font-size:13px; font-weight:600;">إلى تاريخ:</label>
+            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}"
+                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding:8px 20px; border-radius:6px;">
+            <i class="fa-solid fa-search"></i> بحث
+        </button>
+        @if(!empty($searched))
+        <a href="{{ url()->current() }}" class="btn btn-secondary" style="padding:8px 16px; border-radius:6px; text-decoration:none;">
+            <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
+        </a>
+        @endif
+    </form>
+
+    @if($searched && $inventory->isEmpty())
+        <div class="alert alert-warning">لا توجد سجلات مخزون في الفترة المحددة.</div>
+    @endif
+
     <input type="text" class="search-input" placeholder="بحث في المخزون ..."
         onkeyup="searchTable(this, 'invoice-table')">
     <table id="invoice-table">
@@ -98,14 +117,12 @@
                 <th onclick="sortTable(2, 'invoice-table')"> الفرع</th>
                 <th onclick="sortTable(3, 'invoice-table')"> الشهر</th>
                 <th onclick="sortTable(4, 'invoice-table')"> السنة</th>
-                <th onclick="sortTable(5, 'invoice-table')">رصيد اول المدة</th>
-                <th onclick="sortTable(6, 'invoice-table')">رصيد اخر المدة</th>
-                <th onclick="sortTable(7, 'invoice-table')">المنصرف </th>
+                <th onclick="sortTable(5, 'invoice-table')">رصيد اخر المدة</th>
                 <th>الإجراءات</th>
             </tr>
         </thead>
         <tbody>
-            @if (isset($inventory))
+            @if($searched)
                 @foreach ($inventory as $i)
                     <tr>
                         <td>{{ $i->id }}</td>
@@ -121,9 +138,7 @@
                         @endforeach
                         <td>{{ $i->month }}</td>
                         <td>{{ $i->year }}</td>
-                        <td>{{ $i->first_inventory }}</td>
                         <td>{{ $i->last_inventory }}</td>
-                        <td>{{ $i->inventory_out }}</td>
                         <td class="action-buttons">
                             <button class="edit-btn" onclick="openModal(this)">تعديل<i
                                     class="fa-solid fa-pen-to-square"></i></button>
@@ -133,6 +148,13 @@
                         </td>
                     </tr>
                 @endforeach
+            @else
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#888;">
+                        <i class="fa-solid fa-calendar-days" style="font-size:24px; display:block; margin-bottom:8px;"></i>
+                        يرجى تحديد الفترة الزمنية والضغط على "بحث" لعرض البيانات
+                    </td>
+                </tr>
             @endif
         </tbody>
     </table>
@@ -187,16 +209,8 @@
                         </select>
                     </div>
                     <div class="custom-form-group fourth-width">
-                        <label for="edit_first_inventory">رصيد اول المدة:</label>
-                        <input type="number" id="edit_first_inventory" name="first_inventory">
-                    </div>
-                    <div class="custom-form-group fourth-width">
                         <label for="edit_last_inventory">رصيد اخر المدة:</label>
                         <input type="number" id="edit_last_inventory" name="last_inventory">
-                    </div>
-                    <div class="custom-form-group fourth-width">
-                        <label for="edit_inventory_out"> المنصرف:</label>
-                        <input type="number" id="edit_inventory_out" name="inventory_out">
                     </div>
                 </div>
                 <div class="custom-form-group">
@@ -229,7 +243,7 @@
                 }
             }
             const month = cells[3].innerText;
-            const monthSelect = document.getElementById('month');
+            const monthSelect = document.getElementById('edit_month');
             for (let i = 0; i < monthSelect.options.length; i++) {
                 if (monthSelect.options[i].value == month) {
                     monthSelect.selectedIndex = i;
@@ -237,16 +251,14 @@
                 }
             }
             const year = cells[4].innerText;
-            const yearSelect = document.getElementById('year');
+            const yearSelect = document.getElementById('edit_year');
             for (let i = 0; i < yearSelect.options.length; i++) {
                 if (yearSelect.options[i].value == year) {
                     yearSelect.selectedIndex = i;
                     break;
                 }
             }
-            document.getElementById('edit_first_inventory').value = cells[5].innerText;
-            document.getElementById('edit_last_inventory').value = cells[6].innerText;
-            document.getElementById('edit_inventory_out').value = cells[7].innerText;
+            document.getElementById('edit_last_inventory').value = cells[5].innerText;
 
             document.getElementById('editModal').style.display = 'block';
         }

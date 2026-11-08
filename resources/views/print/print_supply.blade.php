@@ -132,30 +132,13 @@
     <br>
     <div class="invoice">
         <!-- Header Section -->
-        <div class="header">
-            <div class="company-info company-info-right">
-                <h2> مطعم الجمار الرابع لتقديم الوجبات </h2>
-                <p>ابو عريش
-                    حي الروضة
-                    شارع الامير محمد بن ناصر </p>
-
-            </div>
-            <div class="logo">
-
-                <img src="{{ asset('assets/img/jammar2.png') }}" alt="Logo">
-            </div>
-            <div class="company-info company-info-left">
-                <p>سجل تجاري رقم 5901719945</p>
-                <p>الرقم الضريبي 310767346400003</p>
-
-            </div>
-        </div>
+                @include('components.report-header')
 
         <!-- Details Section -->
         <div class="details">
             <div>
                 @if (isset($supply))
-                    <p> اسم المورد :{{ $supply->supplier->supplier }}</p>
+                    <p> اسم المورد :{{ $supply->supplier->supplier }} @if(!empty($supply->supplier->tax_number)) (الرقم الضريبي: {{ $supply->supplier->tax_number }}) @endif</p>
                     <p>رقم الفاتورة: [{{ $supply->id }}]</p>
                     <p>تاريخ الإصدار: {{ $supply->date }}</p>
             </div>

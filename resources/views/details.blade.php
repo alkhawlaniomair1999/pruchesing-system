@@ -7,8 +7,6 @@
     التسجيل اليومي
 @endsection
 
-<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
-
 @section('main')
     @if (session('success'))
         <div class="alert alert-success" id="success-alert">
@@ -36,6 +34,11 @@
                 </div>
 
                 <div class="custom-form-group fourth-width">
+                    <label for="invoice_number">رقم الفاتورة:</label>
+                    <input type="text" id="invoice_number" name="invoice_number" placeholder="اختياري">
+                </div>
+
+                <div class="custom-form-group fourth-width">
                     <label for="totalPrice">السعر الإجمالي:</label>
                     <input type="float" id="totalPrice" name="totalPrice" required>
                 </div>
@@ -44,16 +47,31 @@
                     <select id="item" name="item" required>
                         @if (isset($items))
                             @foreach ($items as $d)
-                                <option value="{{ $d->id }}">{{ $d->item }}</option>
+                                <option value="{{ $d->id }}" data-unit="{{ $d->unit->name ?? '' }}">{{ $d->item }}</option>
                             @endforeach
                         @endif
                     </select>
+                </div>
+                <div class="custom-form-group fourth-width">
+                    <label for="quantity">الكمية: <span id="quantity_unit_label" style="color:#007bff;"></span></label>
+                    <input type="number" step="0.001" min="0" id="quantity" name="quantity" placeholder="0">
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="tax">الضريبة:</label>
                     <select id="tax" name="tax" required>
                         <option value="False">لا</option>
                         <option value="True">نعم</option>
+                    </select>
+                </div>
+                <div class="custom-form-group fourth-width" id="tax_supplier_group" style="display:none;">
+                    <label for="tax_supplier_id">مورد الضريبة:</label>
+                    <select id="tax_supplier_id" name="tax_supplier_id">
+                        <option value="">-- اختر مورد الضريبة --</option>
+                        @if (isset($suppliers))
+                            @foreach ($suppliers as $s)
+                                <option value="{{ $s->id }}">{{ $s->supplier }}</option>
+                            @endforeach
+                        @endif
                     </select>
                 </div>
                 <div class="custom-form-group fourth-width">
@@ -109,6 +127,33 @@
     </div>
 
     <h2>جدول عرض البيانات</h2>
+
+    {{-- شريط البحث بالتاريخ --}}
+    <form method="GET" action="{{ url()->current() }}" style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="font-size:13px; font-weight:600;">من تاريخ:</label>
+            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
+                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <label style="font-size:13px; font-weight:600;">إلى تاريخ:</label>
+            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}"
+                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding:8px 20px; border-radius:6px;">
+            <i class="fa-solid fa-search"></i> بحث
+        </button>
+        @if(!empty($searched))
+        <a href="{{ url()->current() }}" class="btn btn-secondary" style="padding:8px 16px; border-radius:6px; text-decoration:none;">
+            <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
+        </a>
+        @endif
+    </form>
+
+    @if($searched && $details->isEmpty())
+        <div class="alert alert-warning">لا توجد سجلات في الفترة المحددة.</div>
+    @endif
+
     <input type="text" class="search-input" placeholder="بحث في الأصناف..."
         onkeyup="searchTable(this, 'categories-table')">
     <table id="categories-table">
@@ -116,28 +161,41 @@
             <tr>
                 <th onclick="sortTable(0, 'categories-table')">الرقم</th>
                 <th onclick="sortTable(1, 'categories-table')">التفصيل</th>
-                <th onclick="sortTable(2, 'categories-table')">الصنف</th>
-                <th onclick="sortTable(3, 'categories-table')">الفرع</th>
-                <th onclick="sortTable(4, 'categories-table')">طريقة الدفع</th>
-                <th onclick="sortTable(5, 'categories-table')">الحساب</th>
-                <th onclick="sortTable(6, 'categories-table')">السعر الإجمالي</th>
-                <th onclick="sortTable(7, 'categories-table')">الضريبة</th>
-                <th onclick="sortTable(8, 'categories-table')">صافي السعر</th>
-                <th onclick="sortTable(9, 'categories-table')">التاريخ</th>
+                <th onclick="sortTable(2, 'categories-table')">رقم الفاتورة</th>
+                <th onclick="sortTable(3, 'categories-table')">الصنف</th>
+                <th onclick="sortTable(4, 'categories-table')">الكمية</th>
+                <th onclick="sortTable(5, 'categories-table')">الفرع</th>
+                <th onclick="sortTable(6, 'categories-table')">طريقة الدفع</th>
+                <th onclick="sortTable(7, 'categories-table')">الحساب</th>
+                <th onclick="sortTable(8, 'categories-table')">السعر الإجمالي</th>
+                <th onclick="sortTable(9, 'categories-table')">الضريبة</th>
+                <th onclick="sortTable(10, 'categories-table')">صافي السعر</th>
+                <th onclick="sortTable(11, 'categories-table')">التاريخ</th>
                 <th>الإجراءات</th>
             </tr>
         </thead>
         <tbody>
-            @if (isset($details))
+            @if($searched)
+                @php
+                    $itemsById = $items->keyBy('id');
+                @endphp
                 @foreach ($details as $d)
-                    <tr>
+                    <tr data-tax-supplier-id="{{ $d->supplier_id ?? '' }}" data-quantity="{{ $d->quantity !== null ? $d->quantity + 0 : '' }}">
                         <td>{{ $d->id }}</td>
                         <td>{{ $d->detail }}</td>
+                        <td>{{ $d->invoice_number ?? '-' }}</td>
                         @foreach ($items as $i)
                             @if ($i->id == $d->item_id)
                                 <td>{{ $i->item }}</td>
                             @endif
                         @endforeach
+                        <td>
+                            @if ($d->quantity !== null)
+                                {{ $d->quantity + 0 }} {{ $itemsById[$d->item_id]->unit->name ?? '' }}
+                            @else
+                                -
+                            @endif
+                        </td>
                         @foreach ($Branch as $b)
                             @if ($b->id == $d->branch_id)
                                 <td>{{ $b->branch }}</td>
@@ -173,7 +231,6 @@
                             <td></td>
                         @endif
 
-
                         <td>{{ $d->price }}</td>
                         <td>
                             {{ $d->date }}
@@ -186,10 +243,18 @@
                         </td>
                     </tr>
                 @endforeach
+            @else
+                <tr>
+                    <td colspan="13" style="text-align:center; padding:30px; color:#888;">
+                        <i class="fa-solid fa-calendar-days" style="font-size:24px; display:block; margin-bottom:8px;"></i>
+                        يرجى تحديد الفترة الزمنية والضغط على "بحث" لعرض البيانات
+                    </td>
+                </tr>
             @endif
         </tbody>
     </table>
     <div class="pagination" id="categories-pagination"></div>
+
 
     <!-- HTML للنموذج المنبثق -->
     <div id="editModal" class="modal">
@@ -206,6 +271,11 @@
                     </div>
 
                     <div class="custom-form-group half-width">
+                        <label for="editInvoiceNumber">رقم الفاتورة:</label>
+                        <input type="text" id="editInvoiceNumber" name="invoice_number" placeholder="اختياري">
+                    </div>
+
+                    <div class="custom-form-group half-width">
                         <label for="editTotalPrice">السعر الإجمالي:</label>
                         <input type="float" id="editTotalPrice" name="totalPrice" required>
                     </div>
@@ -215,6 +285,17 @@
                         <select id="editTax" name="tax" required>
                             <option value="False">لا</option>
                             <option value="True">نعم</option>
+                        </select>
+                    </div>
+                    <div class="custom-form-group fourth-width" id="edit_tax_supplier_group" style="display:none;">
+                        <label for="edit_tax_supplier_id">مورد الضريبة:</label>
+                        <select id="edit_tax_supplier_id" name="tax_supplier_id">
+                            <option value="">-- اختر مورد الضريبة --</option>
+                            @if (isset($suppliers))
+                                @foreach ($suppliers as $s)
+                                    <option value="{{ $s->id }}">{{ $s->supplier }}</option>
+                                @endforeach
+                            @endif
                         </select>
                     </div>
                     <div class="custom-form-group fourth-width">
@@ -266,10 +347,14 @@
                         <select id="editItem" name="item" required>
                             @if (isset($items))
                                 @foreach ($items as $d)
-                                    <option value="{{ $d->id }}">{{ $d->item }}</option>
+                                    <option value="{{ $d->id }}" data-unit="{{ $d->unit->name ?? '' }}">{{ $d->item }}</option>
                                 @endforeach
                             @endif
                         </select>
+                    </div>
+                    <div class="custom-form-group third-width">
+                        <label for="editQuantity">الكمية: <span id="edit_quantity_unit_label" style="color:#007bff;"></span></label>
+                        <input type="number" step="0.001" min="0" id="editQuantity" name="quantity" placeholder="0">
                     </div>
                 </div>
 
@@ -280,12 +365,68 @@
         </div>
     </div>
 
-    <!-- CSS للنموذج المنبثق -->
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
-    <!-- تضمين jQuery -->
+    <!-- تضمين jQuery أولاً ثم Select2 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <style>
+        /* مطابقة تنسيق Select2 مع .custom-form-group input/select في main.css */
+        .select2-container--default .select2-selection--single {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            height: auto;
+            font-size: inherit;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            transition: border-color 0.3s;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            padding: 0;
+            line-height: normal;
+            color: #333;
+            font-size: inherit;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            top: 50%;
+            transform: translateY(-50%);
+            height: 20px;
+            left: 8px;
+            right: auto;
+        }
+        .select2-container--default.select2-container--focus .select2-selection--single,
+        .select2-container--default.select2-container--open .select2-selection--single {
+            border-color: #007bff;
+            outline: none;
+        }
+        .select2-container {
+            width: 100% !important;
+            box-sizing: border-box;
+        }
+        .select2-dropdown {
+            border: 1px solid #007bff;
+            border-radius: 4px;
+            font-size: inherit;
+            z-index: 9999;
+            direction: rtl;
+            text-align: right;
+        }
+        .select2-container--default .select2-results__option {
+            direction: rtl;
+            text-align: right;
+            padding: 8px 10px;
+        }
+        .select2-search--dropdown .select2-search__field {
+            direction: rtl;
+            text-align: right;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #007bff;
+        }
+    </style>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script> <!-- JavaScript لفتح وإغلاق النموذج المنبثق -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
     <script>
         let currentRow; // متغير لتخزين الصف الحالي الذي يتم تعديله
 
@@ -298,8 +439,12 @@
             document.getElementById('id').value = cells[0].innerText;
             document.getElementById('editDescription').value = cells[1].innerText;
 
+            // تعيين رقم الفاتورة
+            const invText = cells[2].innerText.trim();
+            document.getElementById('editInvoiceNumber').value = (invText === '-') ? '' : invText;
+
             // تعيين القيمة الافتراضية لعنصر "select" الخاص بالصنف
-            const itemText = cells[2].innerText;
+            const itemText = cells[3].innerText;
             const itemSelect = document.getElementById('editItem');
             for (let i = 0; i < itemSelect.options.length; i++) {
                 if (itemSelect.options[i].text === itemText) {
@@ -307,9 +452,15 @@
                     break;
                 }
             }
+            if (window.jQuery) {
+                $('#editItem').trigger('change');
+            }
+
+            // تعيين الكمية
+            document.getElementById('editQuantity').value = currentRow.getAttribute('data-quantity') || '';
 
             // تعيين القيمة الافتراضية لعنصر "select" الخاص بالفرع
-            const branchText = cells[3].innerText;
+            const branchText = cells[5].innerText;
             const branchSelect = document.getElementById('editBranch');
             for (let i = 0; i < branchSelect.options.length; i++) {
                 if (branchSelect.options[i].text === branchText) {
@@ -318,7 +469,7 @@
                 }
             }
             // تعيين القيمة الافتراضية لعنصر "select" الخاص بطريقة الدفع
-            const paymentMethodText = cells[4].innerText;
+            const paymentMethodText = cells[6].innerText;
             const paymentMethodSelect = document.getElementById('edit_payment_method');
             for (let i = 0; i < paymentMethodSelect.options.length; i++) {
                 if (paymentMethodSelect.options[i].text === paymentMethodText) {
@@ -330,7 +481,7 @@
 
             // تعيين القيمة الافتراضية لعنصر "select" الخاص بالحساب
             if (paymentMethodText == 'نقد') {
-                const accountText = cells[5].innerText;
+                const accountText = cells[7].innerText;
                 const accountSelect = document.getElementById('editAccount');
                 for (let i = 0; i < accountSelect.options.length; i++) {
                     if (accountSelect.options[i].text === accountText) {
@@ -339,7 +490,7 @@
                     }
                 }
             } else {
-                const supplierText = cells[5].innerText;
+                const supplierText = cells[7].innerText;
                 const supplierSelect = document.getElementById('edit_supplier');
                 for (let i = 0; i < supplierSelect.options.length; i++) {
                     if (supplierSelect.options[i].text === supplierText) {
@@ -349,15 +500,28 @@
                 }
             }
 
-            document.getElementById('editTotalPrice').value = cells[6].innerText;
+            document.getElementById('editTotalPrice').value = cells[8].innerText;
 
             // تعيين القيمة الافتراضية لعنصر "select" الخاص بالضريبة
-            const taxText = cells[7].innerText.trim();
+            const taxText = cells[9].innerText.trim();
             const taxSelect = document.getElementById('editTax');
             taxSelect.value = (taxText === 'نعم') ? 'True' : 'False';
 
+            // إظهار/إخفاء حقل مورد الضريبة وتعيين قيمته
+            if (window.toggleEditTaxSupplierFromModal) {
+                window.toggleEditTaxSupplierFromModal(taxSelect.value);
+            }
+            // تعيين مورد الضريبة المحفوظ
+            const taxSupplierId = currentRow.getAttribute('data-tax-supplier-id');
+            const editTaxSupplierSelect = document.getElementById('edit_tax_supplier_id');
+            if (taxSupplierId && editTaxSupplierSelect) {
+                editTaxSupplierSelect.value = taxSupplierId;
+            } else if (editTaxSupplierSelect) {
+                editTaxSupplierSelect.value = '';
+            }
+
             // تعيين التاريخ كقيمة افتراضية
-            const dateText = cells[9].innerText; // افترض أن التاريخ في العمود التاسع
+            const dateText = cells[11].innerText; // التاريخ في العمود الثاني عشر
             document.getElementById('date').value = dateText;
 
             document.getElementById('editModal').style.display = 'block';
@@ -386,6 +550,21 @@
                 placeholder: "اختر صنفًا",
                 allowClear: true
             });
+
+            // إظهار وحدة القياس الخاصة بالصنف المختار بجانب حقل الكمية
+            function updateUnitLabel(selectId, labelId) {
+                const selectedOption = $('#' + selectId).find('option:selected');
+                const unitName = selectedOption.data('unit') || '';
+                $('#' + labelId).text(unitName ? '(' + unitName + ')' : '');
+            }
+
+            $('#item').on('change', function() {
+                updateUnitLabel('item', 'quantity_unit_label');
+            });
+            $('#editItem').on('change', function() {
+                updateUnitLabel('editItem', 'edit_quantity_unit_label');
+            });
+            updateUnitLabel('item', 'quantity_unit_label');
         });
         document.addEventListener("DOMContentLoaded", function() {
             // عناصر السلكت
@@ -396,6 +575,32 @@
             const edit_paymentMethod = document.getElementById("edit_payment_method");
             const accountGroup2 = document.getElementById("editAccount").closest('.custom-form-group');
             const supplierGroup2 = document.getElementById("edit_supplier").closest('.custom-form-group');
+
+            // حقل مورد الضريبة - فورم الإضافة
+            const taxSelect = document.getElementById("tax");
+            const taxSupplierGroup = document.getElementById("tax_supplier_group");
+
+            // حقل مورد الضريبة - فورم التعديل
+            const editTaxSelect = document.getElementById("editTax");
+            const editTaxSupplierGroup = document.getElementById("edit_tax_supplier_group");
+
+            function toggleTaxSupplier() {
+                if (taxSelect.value === "True") {
+                    taxSupplierGroup.style.display = "flex";
+                } else {
+                    taxSupplierGroup.style.display = "none";
+                    document.getElementById("tax_supplier_id").value = "";
+                }
+            }
+
+            function toggleEditTaxSupplier() {
+                if (editTaxSelect.value === "True") {
+                    editTaxSupplierGroup.style.display = "flex";
+                } else {
+                    editTaxSupplierGroup.style.display = "none";
+                    document.getElementById("edit_tax_supplier_id").value = "";
+                }
+            }
 
             function toggleAccountSupplier() {
                 if (paymentMethod.value === "cash") {
@@ -429,13 +634,25 @@
                 }
             }
 
-            // شغّل الدالة في البداية
+            // شغّل الدوال في البداية
             toggleAccountSupplier();
             toggleAccountSupplier2();
+            toggleTaxSupplier();
 
-            // استمع لتغيير طريقة الدفع
+            // استمع لتغيير طريقة الدفع والضريبة
             paymentMethod.addEventListener('change', toggleAccountSupplier);
             edit_paymentMethod.addEventListener('change', toggleAccountSupplier2);
+            taxSelect.addEventListener('change', toggleTaxSupplier);
+            editTaxSelect.addEventListener('change', toggleEditTaxSupplier);
+
+            // دالة لإظهار/إخفاء حقل مورد الضريبة في نموذج التعديل (تُستدعى من openModal)
+            window.toggleEditTaxSupplierFromModal = function(taxValue) {
+                if (taxValue === "True") {
+                    editTaxSupplierGroup.style.display = "flex";
+                } else {
+                    editTaxSupplierGroup.style.display = "none";
+                }
+            };
         });
     </script>
 @endsection

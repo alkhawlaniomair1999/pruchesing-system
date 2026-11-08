@@ -11,13 +11,29 @@ use Exception;
 
 class CasherProcController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $casher_proc = casher_procs::all();
             $casher = cashers::all();
             $branch = Branch::all();
-            return view('casherproc', ['casher_proc' => $casher_proc, 'casher' => $casher, 'branch' => $branch]);
+
+            $casher_proc = collect();
+            $dateFrom = $request->input('date_from');
+            $dateTo   = $request->input('date_to');
+            $searched = $request->hasAny(['date_from', 'date_to']);
+
+            if ($searched && ($dateFrom || $dateTo)) {
+                $query = casher_procs::query();
+                if ($dateFrom) {
+                    $query->whereDate('date', '>=', $dateFrom);
+                }
+                if ($dateTo) {
+                    $query->whereDate('date', '<=', $dateTo);
+                }
+                $casher_proc = $query->orderBy('date', 'desc')->get();
+            }
+
+            return view('casherproc', compact('casher_proc', 'casher', 'branch', 'dateFrom', 'dateTo', 'searched'));
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'حدث خطأ أثناء جلب البيانات.');
         }
