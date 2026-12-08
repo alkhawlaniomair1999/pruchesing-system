@@ -173,7 +173,7 @@
                         <td>
                             {{ $receipt->customer_name }}
                         </td>
-                        <td>SAR {{ $receipt->amount }} </td>
+                        <td>SAR {{ number_format((float) $receipt->amount, 2) }} </td>
                         <td> {{ $amountInWords }} ريال سعودي</td>
                         <td>
                             @if ($receipt->payment_method == 'cash')

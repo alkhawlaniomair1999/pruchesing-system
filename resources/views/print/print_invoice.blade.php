@@ -301,11 +301,11 @@
                                 <tr>
                                     <td>{{ $d->product_code }}</td>
                                     <td>{{ $d->product_name }}</td>
-                                    <td>{{ $d->quantity }}</td>
-                                    <td>{{ $d->price }}</td>
-                                    <td>{{ $d->discount }}</td>
+                                    <td>{{ number_format((float) $d->quantity, 2) }}</td>
+                                    <td>{{ number_format((float) $d->price, 2) }}</td>
+                                    <td>{{ number_format((float) $d->discount, 2) }}</td>
                                     @php $total_discount += $d->discount @endphp
-                                    <td>{{ $d->price * $d->quantity - $d->discount }}</td>
+                                    <td>{{ number_format((float) ($d->price * $d->quantity - $d->discount), 2) }}</td>
                                     @php $total += $d->price * $d->quantity - $d->discount @endphp
                                     @if ($d->tax == 'نعم')
                                         <td>15</td>
@@ -314,18 +314,18 @@
                                     @endif
                                     <td>
                                         @if ($d->tax == 'نعم')
-                                            {{ ($d->price * $d->quantity - $d->discount) * 0.15 }}
+                                            {{ number_format((float) (($d->price * $d->quantity - $d->discount) * 0.15), 2) }}
                                             @php $total_tax += ($d->price * $d->quantity - $d->discount) * 0.15 @endphp
                                         @else
-                                            0
+                                            0.00
                                         @endif
                                     </td>
                                     <td>
                                         @if ($d->tax == 'نعم')
-                                            {{ $d->price * $d->quantity - $d->discount + (($d->price * $d->quantity - $d->discount) * 0.15) }}
+                                            {{ number_format((float) ($d->price * $d->quantity - $d->discount + (($d->price * $d->quantity - $d->discount) * 0.15)), 2) }}
                                             @php $net_total += $d->price * $d->quantity - $d->discount + (($d->price * $d->quantity - $d->discount) * 0.15) @endphp
                                         @else
-                                            {{ $d->price * $d->quantity - $d->discount }}
+                                            {{ number_format((float) ($d->price * $d->quantity - $d->discount), 2) }}
                                             @php $net_total += $d->price * $d->quantity - $d->discount @endphp
                                         @endif
                                     </td>
@@ -340,19 +340,19 @@
             <table class="tb_total">
                 <tr>
                     <td>الاجمالي:</td>
-                    <td>{{ $total }}</td>
+                    <td>{{ number_format((float) $total, 2) }}</td>
                 </tr>
                 <tr>
                     <td>الخصم:</td>
-                    <td>{{ $total_discount }}</td>
+                    <td>{{ number_format((float) $total_discount, 2) }}</td>
                 </tr>
                 <tr>
                     <td>الضريبة:</td>
-                    <td>{{ $total_tax }}</td>
+                    <td>{{ number_format((float) $total_tax, 2) }}</td>
                 </tr>
                 <tr>
                     <td>الصافي:</td>
-                    <td>{{ $net_total }}</td>
+                    <td>{{ number_format((float) $net_total, 2) }}</td>
                 </tr>
             </table>
 

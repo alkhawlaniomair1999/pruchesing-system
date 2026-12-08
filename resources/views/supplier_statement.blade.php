@@ -24,12 +24,13 @@
 
         .statement-table thead th {
             background-color: #2563eb;
-            color: #fff;
+            color: #000000 !important;
             font-weight: 600;
         }
 
         .statement-table tfoot th, .statement-table tfoot td {
             background-color: #f1f3f5;
+            color: #000000 !important;
             font-weight: bold;
         }
 
@@ -79,6 +80,11 @@
         .badge-detail {
             background-color: #f3e5f5;
             color: #4a148c;
+        }
+
+        .badge-discount {
+            background-color: #dcfce7;
+            color: #166534;
         }
     </style>
 
@@ -144,12 +150,16 @@
                 {{-- صف الرصيد السابق قبل تاريخ البداية --}}
                 <tr class="prev-balance-row">
                     <td>-</td>
-                    <td>{{ $dateFrom }}</td>
+                    <td>ما قبل {{ $dateFrom }}</td>
                     <td><span class="badge-type" style="background:#fff3cd; color:#856404;">رصيد سابق</span></td>
                     <td>-</td>
                     <td class="text-right">رصيد ما قبل الفترة المحددة</td>
-                    <td>-</td>
-                    <td>-</td>
+                    <td class="{{ ($previousDebit ?? 0) > 0 ? 'amount-debit' : '' }}">
+                        {{ ($previousDebit ?? 0) > 0 ? number_format($previousDebit, 2) : '-' }}
+                    </td>
+                    <td class="{{ ($previousCredit ?? 0) > 0 ? 'amount-credit' : '' }}">
+                        {{ ($previousCredit ?? 0) > 0 ? number_format($previousCredit, 2) : '-' }}
+                    </td>
                     <td class="amount-balance">{{ number_format($previousBalance, 2) }}</td>
                 </tr>
 
@@ -166,6 +176,8 @@
                                 <span class="badge-type badge-payment">{{ $move['type'] }}</span>
                             @elseif($move['type'] == 'توريد آجل')
                                 <span class="badge-type badge-supply">{{ $move['type'] }}</span>
+                            @elseif($move['type'] == 'خصم سداد')
+                                <span class="badge-type badge-discount">{{ $move['type'] }}</span>
                             @else
                                 <span class="badge-type badge-detail">{{ $move['type'] }}</span>
                             @endif
@@ -195,6 +207,12 @@
                     <th colspan="5" class="text-right" style="font-size: 15px;">إجمالي حركات الفترة:</th>
                     <th class="amount-debit">{{ number_format($totalDebit, 2) }}</th>
                     <th class="amount-credit">{{ number_format($totalCredit, 2) }}</th>
+                    <th>-</th>
+                </tr>
+                <tr>
+                    <th colspan="5" class="text-right" style="font-size: 15px;">الإجمالي الكلي شاملاً الرصيد السابق:</th>
+                    <th class="amount-debit">{{ number_format($totalDebit + ($previousDebit ?? 0), 2) }}</th>
+                    <th class="amount-credit">{{ number_format($totalCredit + ($previousCredit ?? 0), 2) }}</th>
                     <th>-</th>
                 </tr>
                 <tr style="background-color: #e9ecef; font-size: 16px;">

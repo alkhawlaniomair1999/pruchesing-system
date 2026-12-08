@@ -1,9 +1,10 @@
 <footer>
-    جميع الحقوق محفوظة 2025 - <span id="currentYear"></span> &copy;
+    <span>{{ $appSettings->company_name ?? 'نظام إدارة المشتريات والمحاسبة' }} &mdash; جميع الحقوق محفوظة 2025 - <span id="currentYear"></span> &copy;</span>
 </footer>
 <script>
-    // الحصول على السنة الحالية
     var currentYear = new Date().getFullYear();
-    // عرض السنة في العنصر المحدد
-    document.getElementById('currentYear').textContent = currentYear;
+    var yearEl = document.getElementById('currentYear');
+    if (yearEl) {
+        yearEl.textContent = currentYear;
+    }
 </script>

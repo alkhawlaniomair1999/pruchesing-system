@@ -30,6 +30,7 @@
 
         .tax-table tfoot th, .tax-table tfoot td {
             background-color: #f1f3f5;
+            color: #000000 !important;
             font-weight: bold;
             font-size: 14px;
         }

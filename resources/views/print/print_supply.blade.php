@@ -159,7 +159,7 @@
                     <!-- أضف العناصر هنا ديناميكيًا -->
                     <tr>
                         <td>{{ $supply->details }} </td>
-                        <td>{{ $supply->amount }}</td>
+                        <td>{{ number_format((float) $supply->amount, 2) }}</td>
                         <td>
                             @if ($supply->payment_type === 'cash')
                                 نقداً

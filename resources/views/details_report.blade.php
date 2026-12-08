@@ -121,7 +121,7 @@
                             <td>{{ $row['invoice_number'] }}</td>
                             <td class="text-right">{{ $row['detail'] }}</td>
                             <td class="text-right">{{ $row['item'] }}</td>
-                            <td>{{ $row['quantity'] !== null ? $row['quantity'] + 0 : '-' }}</td>
+                            <td>{{ $row['quantity'] !== null ? number_format((float) $row['quantity'], 2) : '-' }}</td>
                             <td>{{ $row['unit'] ?: '-' }}</td>
                             <td>{{ $row['unit_price'] !== null ? number_format($row['unit_price'], 2) : '-' }}</td>
                             <td class="text-right">{{ $row['account'] }}</td>

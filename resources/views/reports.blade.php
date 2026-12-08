@@ -64,7 +64,7 @@
                                 @php
                                     $deptTotal += $total;
                                 @endphp
-                                <td>{{ $total }}</td>
+                                <td>{{ number_format((float) $total, 2) }}</td>
                                 @if (isset($branches))
                                     @foreach ($branches as $b)
                                         @php
@@ -80,17 +80,17 @@
                                         @php
                                             $deptBranchTotals[$b->id] += $branchItemTotal;
                                         @endphp
-                                        <td>{{ $branchItemTotal }}</td>
+                                        <td>{{ number_format((float) $branchItemTotal, 2) }}</td>
                                     @endforeach
                                 @endif
                             </tr>
                         @endforeach
                         <tr class="dept-total">
                             <th>إجمالي {{ $dept->name }}</th>
-                            <th>{{ $deptTotal }}</th>
+                            <th>{{ number_format((float) $deptTotal, 2) }}</th>
                             @if (isset($branches))
                                 @foreach ($branches as $b)
-                                    <th>{{ $deptBranchTotals[$b->id] ?? 0 }}</th>
+                                    <th>{{ number_format((float) ($deptBranchTotals[$b->id] ?? 0), 2) }}</th>
                                 @endforeach
                             @endif
                         </tr>
@@ -109,7 +109,7 @@
                                     @endphp
                                 @endif
                             @endforeach
-                            <td>{{ $total }}</td>
+                            <td>{{ number_format((float) $total, 2) }}</td>
                             @if (isset($branches))
                                 @foreach ($branches as $b)
                                     @php
@@ -122,7 +122,7 @@
                                             @endphp
                                         @endif
                                     @endforeach
-                                    <td>{{ $total }}</td>
+                                    <td>{{ number_format((float) $total, 2) }}</td>
                                 @endforeach
                             @endif
                         </tr>
@@ -142,7 +142,7 @@
                             @endphp
                         @endforeach
                     @endif
-                    <th>{{ $total }}</th>
+                    <th>{{ number_format((float) $total, 2) }}</th>
                     @if (isset($branches))
                         @foreach ($branches as $b)
                             @php
@@ -157,7 +157,7 @@
                                     @endif
                                 @endforeach
                             @endif
-                            <th>{{ $total }}</th>
+                            <th>{{ number_format((float) $total, 2) }}</th>
                         @endforeach
                     @endif
                 </tr>

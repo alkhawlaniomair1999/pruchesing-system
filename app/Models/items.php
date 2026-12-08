@@ -14,9 +14,20 @@ class items extends Model
         'item',
         'department_id',
         'unit_id',
+        'unit_price',
         'updated_at',
         'created_at',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'unit_price' => 'decimal:4',
+        ];
+    }
 
     public function department(): BelongsTo
     {

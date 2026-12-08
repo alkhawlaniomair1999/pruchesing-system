@@ -10,41 +10,44 @@
 @section('main')
     <style>
         .page-border {
-            max-width: 950px;
+            max-width: 960px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
         }
 
         .statement-banner {
-            border: 2px solid #000;
-            margin-bottom: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 18px;
             text-align: center;
         }
 
         .statement-banner .title-bar {
-            background-color: #c5d6d8;
-            padding: 10px;
-            font-size: 20px;
-            font-weight: bold;
-            border-bottom: 2px solid #000;
-            color: #000;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            padding: 12px;
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
         }
 
         .statement-banner .period-bar {
-            background-color: #fff;
-            padding: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #000;
+            background-color: #f8fafc;
+            padding: 9px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            border-top: 1px solid #cbd5e1;
         }
 
         .section-badge {
-            background-color: #b7ccce;
-            color: #000;
-            padding: 8px 16px;
-            font-size: 17px;
-            font-weight: bold;
-            margin: 16px 0 10px 0;
-            border-right: 5px solid #1f4e5f;
-            text-align: right;
+            background-color: #eff6ff !important;
+            color: #1e3a8a !important;
+            padding: 9px 16px;
+            font-size: 16px;
+            font-weight: 700;
+            border-right: 5px solid #2563eb;
+            text-align: right !important;
         }
 
         .income-table {
@@ -52,124 +55,91 @@
             border-collapse: collapse;
             margin-bottom: 16px;
             font-size: 14px;
+            border: 1px solid #cbd5e1;
         }
 
         .income-table th,
         .income-table td {
-            border: 1px solid #9db2b5;
-            padding: 7px 12px;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
             text-align: center;
         }
 
         .income-table .dept-title-row th {
-            background-color: #215161 !important;
-            color: #fff !important;
-            font-size: 16px;
-            font-weight: bold;
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+            font-size: 15.5px;
+            font-weight: 700;
             padding: 9px;
             text-align: center;
         }
 
         .income-table tbody tr {
-            background-color: #b9cdd0;
+            background-color: #ffffff;
         }
 
         .income-table tbody tr:nth-child(even) {
-            background-color: #aec4c7;
+            background-color: #f8fafc;
         }
 
         .income-table td.item-name-cell {
             font-weight: 600;
-            color: #000;
+            color: #0f172a;
             width: 50%;
+            text-align: right;
         }
 
         .income-table td.amount-cell {
-            font-weight: bold;
-            color: #000;
+            font-weight: 700;
+            color: #0f172a;
             width: 25%;
             direction: ltr;
         }
 
         .income-table td.percent-cell {
-            font-weight: bold;
-            color: #000;
+            font-weight: 700;
+            color: #334155;
             width: 25%;
             direction: ltr;
         }
 
         .income-table tr.subtotal-row td,
         .income-table tr.subtotal-row th {
-            background-color: #d4e2ba !important;
-            font-weight: bold;
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            font-weight: 700;
             font-size: 15px;
-            border-top: 2px solid #555;
-            border-bottom: 2px solid #555;
+            border-top: 2px solid #94a3b8;
+            border-bottom: 2px solid #94a3b8;
         }
 
         .income-table tr.subtotal-row .red-text {
-            color: #c00000 !important;
+            color: #dc2626 !important;
             direction: ltr;
         }
 
-        .major-summary-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 16px;
-            margin: 10px 0;
+        .row-total-cost td {
+            background-color: #fef3c7 !important;
+            color: #92400e !important;
+            font-size: 15.5px;
+            font-weight: 700;
+            padding: 10px 12px !important;
+        }
+
+        .row-profit-highlight td {
+            background-color: #0f766e !important;
+            color: #ffffff !important;
+            font-size: 16.5px;
+            font-weight: 700;
+            padding: 11px 12px !important;
+        }
+
+        .row-net-profit-highlight td {
+            background-color: #15803d !important;
+            color: #ffffff !important;
             font-size: 17px;
-            font-weight: bold;
-            border: 1px solid #333;
-        }
-
-        .major-summary-row.light-olive {
-            background-color: #c4be97;
-            color: #000;
-        }
-
-        .major-summary-row.dark-olive {
-            background-color: #494529;
-            color: #fff;
-        }
-
-        .btn-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 15px;
-            max-width: 950px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .print_btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
-            font-size: 15px;
-            border-radius: 6px;
-            border: none;
-            cursor: pointer;
-            text-decoration: none;
-            color: #fff;
-            width: auto;
-            height: auto;
-        }
-
-        .btn-print-action {
-            background-color: #007bff;
-        }
-
-        .btn-excel-action {
-            background-color: #28a745;
-        }
-
-        .btn-back-action {
-            background-color: #6c757d;
+            font-weight: 700;
+            padding: 11px 12px !important;
         }
 
         .inline-filter-form {
@@ -180,8 +150,8 @@
             background: #fff;
             padding: 12px 16px;
             border-radius: 8px;
-            border: 1px solid #ddd;
-            max-width: 950px;
+            border: 1px solid #e2e8f0;
+            max-width: 960px;
             margin: 0 auto 15px auto;
         }
 
@@ -192,46 +162,13 @@
         }
 
         .inline-filter-form label {
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .inline-filter-form input {
-            padding: 7px 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 14px;
+            font-size: 12.5px;
+            font-weight: 700;
         }
 
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            .printable-content,
-            .printable-content * {
-                visibility: visible;
-            }
-            .printable-content {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                max-width: 100%;
-                margin: 0;
-                padding: 10px;
-                border: 2px solid #000;
-            }
-            .btn-toolbar,
-            .inline-filter-form,
-            nav,
-            .sidebar,
-            header,
-            .navbar {
+            .inline-filter-form {
                 display: none !important;
-            }
-            * {
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
             }
         }
     </style>
@@ -248,8 +185,8 @@
             <input type="date" name="date_to" id="date_to" value="{{ $dateTo }}" required>
         </div>
         <div class="field-group">
-            <label for="sales_revenue">إيرادات المبيعات (ق.ض):</label>
-            <input type="number" step="0.01" min="0" name="sales_revenue" id="sales_revenue" value="{{ $salesRevenue }}" required>
+            <label>مبيعات الكواشير ق.ض (تلقائي):</label>
+            <input type="text" value="{{ number_format($salesRevenue, 2) }}" disabled>
         </div>
         <div class="field-group">
             <label for="other_revenue">إيرادات أخرى:</label>
@@ -259,19 +196,41 @@
             <label for="casher_plus">زيادة الكاشير:</label>
             <input type="number" step="0.01" min="0" name="casher_plus" id="casher_plus" value="{{ $casherPlus }}">
         </div>
-        <button type="submit" class="print_btn btn-print-action" style="padding: 8px 16px;">
+        <button type="submit" class="print_btn btn-print-action" style="padding: 8px 16px; margin-bottom: 0;">
             <i class="fa-solid fa-rotate"></i> تحديث التقرير
         </button>
     </form>
 
-    <div class="btn-toolbar">
-        <div style="display: flex; gap: 10px;">
+    <div class="btn-toolbar" style="max-width: 960px; margin: 0 auto 15px auto; justify-content: space-between;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="print_btn btn-print-action" onclick="window.print()">
                 <i class="fa-solid fa-print"></i> طباعة التقرير
             </button>
             <button class="print_btn btn-excel-action" onclick="exportTableToExcel('income-statement-table', 'قائمة_الدخل_التفصيلية_{{ $dateFrom }}_{{ $dateTo }}')">
                 <i class="fa-solid fa-file-excel"></i> تصدير إكسل
             </button>
+            <form action="{{ route('reports.income_statement_summary') }}" method="POST" style="display: inline;">
+                @csrf
+                <input type="hidden" name="date_from" value="{{ $dateFrom }}">
+                <input type="hidden" name="date_to" value="{{ $dateTo }}">
+                <input type="hidden" name="sales_revenue" value="{{ $salesRevenue }}">
+                <input type="hidden" name="other_revenue" value="{{ $otherRevenue }}">
+                <input type="hidden" name="casher_plus" value="{{ $casherPlus }}">
+                <button type="submit" class="print_btn" style="background-color: #0d9488;">
+                    <i class="fa-solid fa-layer-group"></i> التجميعية حسب القسم
+                </button>
+            </form>
+            <form action="{{ route('reports.income_statement_brief') }}" method="POST" style="display: inline;">
+                @csrf
+                <input type="hidden" name="date_from" value="{{ $dateFrom }}">
+                <input type="hidden" name="date_to" value="{{ $dateTo }}">
+                <input type="hidden" name="sales_revenue" value="{{ $salesRevenue }}">
+                <input type="hidden" name="other_revenue" value="{{ $otherRevenue }}">
+                <input type="hidden" name="casher_plus" value="{{ $casherPlus }}">
+                <button type="submit" class="print_btn" style="background-color: #0284c7;">
+                    <i class="fa-solid fa-compress"></i> المختصرة (ملخص وتقسيم الربح)
+                </button>
+            </form>
         </div>
         <button class="print_btn btn-back-action" onclick="window.location.href='{{ route('reports.index') }}'">
             <i class="fa-solid fa-arrow-right"></i> عودة للتقارير
@@ -279,10 +238,8 @@
     </div>
 
     <div class="page-border printable-content">
-        {{-- الترويسة الرسمية للنظام --}}
         @include('components.report-header')
 
-        {{-- عنوان القائمة والفترة --}}
         <div class="statement-banner">
             <div class="title-bar">
                 قائمة الأرباح والخسائر لمطعم {{ $appSettings->company_name ?? 'ياز' }} - مفصلة
@@ -296,36 +253,36 @@
             <tbody>
                 {{-- أولاً: الإيرادات --}}
                 <tr>
-                    <td colspan="3" class="section-badge" style="background-color: #b7ccce; text-align: right; font-size: 17px; font-weight: bold;">
-                        الايــــــــــــــــــــرادات
-                    </td>
+                    <td colspan="3" class="section-badge">أولاً: الإيرادات والمبيعات</td>
                 </tr>
                 <tr>
                     <td class="item-name-cell">إيرادات المبيعات ق.ض</td>
                     <td class="amount-cell">{{ number_format($salesRevenue, 2) }}</td>
                     <td class="percent-cell"></td>
                 </tr>
-                <tr>
-                    <td class="item-name-cell">إيرادات اخرى</td>
-                    <td class="amount-cell">{{ $otherRevenue > 0 ? number_format($otherRevenue, 2) : '' }}</td>
-                    <td class="percent-cell"></td>
-                </tr>
-                <tr>
-                    <td class="item-name-cell">زيادة الكاشير</td>
-                    <td class="amount-cell">{{ $casherPlus > 0 ? number_format($casherPlus, 2) : '' }}</td>
-                    <td class="percent-cell"></td>
-                </tr>
+                @if ($otherRevenue > 0)
+                    <tr>
+                        <td class="item-name-cell">إيرادات أخرى</td>
+                        <td class="amount-cell">{{ number_format($otherRevenue, 2) }}</td>
+                        <td class="percent-cell"></td>
+                    </tr>
+                @endif
+                @if ($casherPlus > 0)
+                    <tr>
+                        <td class="item-name-cell">زيادة الكاشير</td>
+                        <td class="amount-cell">{{ number_format($casherPlus, 2) }}</td>
+                        <td class="percent-cell"></td>
+                    </tr>
+                @endif
                 <tr class="subtotal-row">
-                    <td>اجمالي المبيعات</td>
-                    <td class="amount-cell">{{ number_format($totalSales, 2) }}</td>
-                    <td class="percent-cell">100.00%</td>
+                    <td style="text-align: right;">إجمالي المبيعات</td>
+                    <td class="amount-cell" style="color: #1d4ed8;">{{ number_format($totalSales, 2) }}</td>
+                    <td class="percent-cell" style="color: #1d4ed8;">100.00%</td>
                 </tr>
 
                 {{-- ثانياً: تكلفة البضاعة المباعة --}}
                 <tr>
-                    <td colspan="3" class="section-badge" style="background-color: #b7ccce; text-align: right; font-size: 17px; font-weight: bold;">
-                        تكلفة البضاعة المباعة
-                    </td>
+                    <td colspan="3" class="section-badge">ثانياً: تكلفة البضاعة المباعة</td>
                 </tr>
 
                 @foreach ($cogsDepartments as $dept)
@@ -340,29 +297,27 @@
                         </tr>
                     @endforeach
                     <tr class="subtotal-row">
-                        <td>الإجمالي</td>
+                        <td style="text-align: right;">إجمالي {{ $dept['name'] }}</td>
                         <td class="red-text">{{ number_format($dept['total'], 2) }}</td>
                         <td class="red-text">{{ number_format($dept['sales_percent'], 2) }}%</td>
                     </tr>
                 @endforeach
 
                 {{-- إجمالي تكلفة البضاعة المباعة ومجمل الربح --}}
-                <tr style="background-color: #c4be97; font-size: 16px; font-weight: bold;">
-                    <td style="background-color: #c4be97; padding: 10px;">اجمالي تكلفة البضاعة المباعة</td>
-                    <td style="background-color: #c4be97; padding: 10px; direction: ltr;">{{ number_format($totalCogs, 2) }}</td>
-                    <td style="background-color: #c4be97; padding: 10px; color: #3d5229; direction: ltr;">{{ number_format($cogsSalesPercent, 2) }}%</td>
+                <tr class="row-total-cost">
+                    <td style="text-align: right;">إجمالي تكلفة البضاعة المباعة</td>
+                    <td style="direction: ltr;">{{ number_format($totalCogs, 2) }}</td>
+                    <td style="direction: ltr;">{{ number_format($cogsSalesPercent, 2) }}%</td>
                 </tr>
-                <tr style="background-color: #494529; color: #fff; font-size: 17px; font-weight: bold;">
-                    <td style="background-color: #494529; color: #fff; padding: 10px;">مجمل الربح</td>
-                    <td style="background-color: #494529; color: #fff; padding: 10px; direction: ltr;">{{ number_format($grossProfit, 2) }}</td>
-                    <td style="background-color: #494529; color: #fff; padding: 10px; direction: ltr;">{{ number_format($grossProfitPercent, 2) }}%</td>
+                <tr class="row-profit-highlight">
+                    <td style="text-align: right;">مجمل الربح</td>
+                    <td style="direction: ltr;">{{ number_format($grossProfit, 2) }}</td>
+                    <td style="direction: ltr;">{{ number_format($grossProfitPercent, 2) }}%</td>
                 </tr>
 
                 {{-- ثالثاً: مصروفات عمومية وإدارية --}}
                 <tr>
-                    <td colspan="3" class="section-badge" style="background-color: #b7ccce; text-align: right; font-size: 17px; font-weight: bold;">
-                        مصروفات عمومية وإدارية
-                    </td>
+                    <td colspan="3" class="section-badge">ثالثاً: مصروفات عمومية وإدارية</td>
                 </tr>
                 <tr class="dept-title-row">
                     <th colspan="3">المصروفات العمومية والإدارية</th>
@@ -375,29 +330,27 @@
                     </tr>
                 @endforeach
                 <tr class="subtotal-row">
-                    <td>الإجمالي</td>
+                    <td style="text-align: right;">الإجمالي</td>
                     <td class="red-text">{{ number_format($totalGaExpenses, 2) }}</td>
                     <td class="red-text">{{ number_format($gaSalesPercent, 2) }}%</td>
                 </tr>
 
                 {{-- إجمالي المصاريف العمومية والإدارية وصافي الربح --}}
-                <tr style="background-color: #c4be97; font-size: 16px; font-weight: bold;">
-                    <td style="background-color: #c4be97; padding: 10px;">اجمالي المصاريف العمومية والإدارية</td>
-                    <td style="background-color: #c4be97; padding: 10px; direction: ltr;">{{ number_format($totalGaExpenses, 2) }}</td>
-                    <td style="background-color: #c4be97; padding: 10px; color: #3d5229; direction: ltr;">{{ number_format($gaSalesPercent, 2) }}%</td>
+                <tr class="row-total-cost">
+                    <td style="text-align: right;">إجمالي المصاريف العمومية والإدارية</td>
+                    <td style="direction: ltr;">{{ number_format($totalGaExpenses, 2) }}</td>
+                    <td style="direction: ltr;">{{ number_format($gaSalesPercent, 2) }}%</td>
                 </tr>
-                <tr style="background-color: #494529; color: #fff; font-size: 17px; font-weight: bold;">
-                    <td style="background-color: #494529; color: #fff; padding: 10px;">صافي الربح</td>
-                    <td style="background-color: #494529; color: #fff; padding: 10px; direction: ltr;">{{ number_format($netProfit, 2) }}</td>
-                    <td style="background-color: #494529; color: #fff; padding: 10px; direction: ltr;">{{ number_format($netProfitPercent, 2) }}%</td>
+                <tr class="row-net-profit-highlight">
+                    <td style="text-align: right;">صافي الربح</td>
+                    <td style="direction: ltr;">{{ number_format($netProfit, 2) }}</td>
+                    <td style="direction: ltr;">{{ number_format($netProfitPercent, 2) }}%</td>
                 </tr>
 
                 {{-- رابعاً: يخصم من الأرباح --}}
                 @if (!empty($deductedItems))
                     <tr>
-                        <td colspan="3" class="section-badge" style="background-color: #b7ccce; text-align: right; font-size: 17px; font-weight: bold;">
-                            يخصم من الأرباح
-                        </td>
+                        <td colspan="3" class="section-badge">رابعاً: يخصم من الأرباح</td>
                     </tr>
                     <tr class="dept-title-row">
                         <th colspan="3">بنود تخصم من الأرباح</th>
@@ -405,7 +358,7 @@
                     @foreach ($deductedItems as $dItem)
                         <tr>
                             <td class="item-name-cell">{{ $dItem['name'] }}</td>
-                            <td class="amount-cell">{{ $dItem['amount'] > 0 ? number_format($dItem['amount'], 2) : '' }}</td>
+                            <td class="amount-cell">{{ number_format($dItem['amount'], 2) }}</td>
                             <td class="percent-cell"></td>
                         </tr>
                     @endforeach

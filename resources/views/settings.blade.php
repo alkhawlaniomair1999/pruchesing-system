@@ -32,7 +32,10 @@
 
     <div class="custom-form-container">
         <div class="custom-form-header">
-            <h2 class="custom-form-title">بيانات المنشأة وترويسة التقارير</h2>
+            <h2 class="custom-form-title">
+                <i class="fa-solid fa-sliders" style="color: var(--primary);"></i>
+                بيانات المنشأة وترويسة التقارير
+            </h2>
         </div>
 
         <form action="{{ route('settings.update') }}" method="POST" enctype="multipart/form-data">
@@ -77,54 +80,36 @@
                 <div class="custom-form-group half-width">
                     <label for="email">البريد الإلكتروني:</label>
                     <input type="email" id="email" name="email"
-                           value="{{ old('email', $settings->email) }}"
-                           style="width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+                           value="{{ old('email', $settings->email) }}">
                 </div>
 
                 <div class="custom-form-group half-width">
                     <label for="logo">الشعار (اللوجو):</label>
-                    <input type="file" id="logo" name="logo" accept="image/*"
-                           style="width: 100%; padding: 8px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; background: #fff;">
+                    <input type="file" id="logo" name="logo" accept="image/*">
                     @if ($settings->logo)
-                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 12px;">
-                            <span>الشعار الحالي:</span>
-                            <img src="{{ asset($settings->logo) }}" alt="الشعار الحالي" style="max-height: 70px; border: 1px solid #ddd; padding: 4px; border-radius: 6px; background: #fff;">
+                        <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 13px; color: var(--text-muted); font-weight: 600;">الشعار الحالي:</span>
+                            <img src="{{ asset($settings->logo) }}" alt="الشعار الحالي"
+                                 style="max-height: 68px; border: 1px solid var(--border-color); padding: 4px; border-radius: 8px; background: #fff;">
                         </div>
                     @endif
                 </div>
             </div>
 
-            <div class="custom-form-group" style="margin-top: 15px;">
+            <div class="custom-form-group" style="margin-top: 12px;">
                 <button type="submit">حفظ الإعدادات <i class="fa-solid fa-floppy-disk"></i></button>
             </div>
         </form>
     </div>
 
-    <div class="custom-form-container" style="margin-top: 25px;">
-        <h3 style="margin-bottom: 15px;">معاينة ترويسة التقارير الحالية:</h3>
-        <div style="border: 1px dashed #999; padding: 15px; border-radius: 8px; background: #fff;">
-            <style>
-                .header {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    border-bottom: 2px solid #000;
-                    padding-bottom: 10px;
-                    margin-bottom: 10px;
-                }
-                .company-info-right {
-                    text-align: right;
-                    direction: rtl;
-                }
-                .company-info-left {
-                    text-align: left;
-                    direction: ltr;
-                }
-                .logo img {
-                    max-width: 120px;
-                    height: auto;
-                }
-            </style>
+    <div class="custom-form-container">
+        <div class="custom-form-header">
+            <h3 class="custom-form-title" style="font-size: 17px;">
+                <i class="fa-solid fa-eye" style="color: var(--primary);"></i>
+                معاينة ترويسة التقارير الحالية
+            </h3>
+        </div>
+        <div style="border: 1px dashed #cbd5e1; padding: 18px; border-radius: 10px; background: #ffffff;">
             @include('components.report-header')
         </div>
     </div>

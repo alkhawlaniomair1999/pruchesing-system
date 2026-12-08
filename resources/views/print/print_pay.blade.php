@@ -152,7 +152,7 @@
                     @endif
                     </td>
                         <td>{{ $pay->details }} </td>
-                        <td>{{ $pay->amount }}</td>
+                        <td>{{ number_format((float) $pay->amount, 2) }}</td>
                         
                         <td>
                         @if (isset($accounts))

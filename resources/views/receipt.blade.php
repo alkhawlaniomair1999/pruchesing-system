@@ -33,18 +33,18 @@
                 </div>
                 <div class="custom-form-group third-width">
                     <label for="price">مبلغ وقدره:</label>
-                    <input type="float" id="price" name="amount" required>
+                    <input type="number" step="0.01" id="price" name="amount" required>
                 </div>
                 <div class="custom-form-group third-width">
                     <label for="paymentType">نوع الدفع:</label>
-                    <select id="paymentType" name="payment_method" onchange="toggleAccountField()" required>
+                    <select id="paymentType" name="payment_method" required>
                         <option value="cash">نقد</option>
                         <option value="credit">تحويل</option>
                     </select>
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="date">التاريخ:</label>
-                    <input type="date" id="date" name="date" required>
+                    <input type="date" id="date" name="date" value="{{ old('date', now()->subDay()->toDateString()) }}" required>
                 </div>
                 <div class="custom-form-group half-width">
                     <label for="description">وذلك مقابل:</label>
@@ -56,8 +56,9 @@
             </div>
         </form>
     </div>
-    <h2>جدول عرض البيانات</h2>
+    <h2 class="section-heading">جدول عرض البيانات</h2>
     <input type="text" class="search-input" placeholder="بحث في السندات..." onkeyup="searchTable(this, 'receipt-table')">
+    <div class="tables-container">
     <table id="receipt-table">
         <thead>
             <tr>
@@ -66,7 +67,7 @@
                 <th onclick="sortTable(2, 'receipt-table')"> المبلغ</th>
                 <th onclick="sortTable(3, 'receipt-table')">نوع الدفع</th>
                 <th onclick="sortTable(4, 'receipt-table')">التاريخ</th>
-                <th onclick="sortTable(5, 'pro-table')">بمقابل</th>
+                <th onclick="sortTable(5, 'receipt-table')">بمقابل</th>
                 <th>الإجراءات</th>
             </tr>
         </thead>
@@ -76,15 +77,15 @@
                     <tr>
                         <td>{{ $r->id }}</td>
                         <td>{{ $r->customer_name }}</td>
-                        <td>{{ $r->amount }}</td>
+                        <td>{{ number_format((float) $r->amount, 2, '.', '') }}</td>
                         <td>{{ $r->payment_method }}</td>
                         <td>{{ $r->date }}</td>
                         <td>{{ $r->detail }}</td>
                         <td class="action-buttons">
-                            <button class="btn btn-success"
+                            <button type="button" class="btn btn-success"
                                 onclick="window.location.href='/receipt/printreceipt/{{ $r->id }}'">
                                 طباعة <i class="fa-solid fa-print"></i>
-
+                            </button>
                         </td>
                     </tr>
                 @endforeach
@@ -95,6 +96,7 @@
             @endif
         </tbody>
     </table>
+    </div>
     <div class="pagination" id="receipt-pagination"></div>
 
 @endsection

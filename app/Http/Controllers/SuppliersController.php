@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\accounts;
 use App\Models\Branch;
 use App\Models\FinancialOperation;
+use App\Models\Payment;
 use App\Models\Suppliers;
 use App\Models\SupplyDetail;
 use App\Models\SystemOperation;
@@ -72,10 +73,31 @@ class SuppliersController extends Controller
         try {
             $data['supplier'] = $request->supplier;
             $data['tax_number'] = $request->tax_number;
-            $data['debt'] = $request->debt;
-            $data['credit'] = $request->credit;
-            $data['balance'] = $request->debt - $request->credit;
-            Suppliers::create($data);
+            $data['debt'] = (float) $request->debt;
+            $data['credit'] = (float) $request->credit;
+            $data['balance'] = (float) $request->debt - (float) $request->credit;
+            $newSupplier = Suppliers::create($data);
+
+            if ((float) $request->credit > 0) {
+                SupplyDetail::create([
+                    'supplier_id' => $newSupplier->id,
+                    'amount' => (float) $request->credit,
+                    'payment_type' => 'credit',
+                    'details' => 'رصيد سابق (دائن)',
+                    'account_name' => null,
+                    'date' => '2026-10-31',
+                ]);
+            }
+
+            if ((float) $request->debt > 0) {
+                Payment::create([
+                    'supplier' => $newSupplier->id,
+                    'account' => null,
+                    'amount' => (float) $request->debt,
+                    'date' => '2026-10-31',
+                    'details' => 'رصيد سابق (مدين)',
+                ]);
+            }
 
             SystemOperation::create([
                 'user_id' => auth('web')->id(),

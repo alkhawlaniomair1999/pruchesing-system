@@ -75,7 +75,7 @@
 
                 <div class="custom-form-group third-width">
                     <label for="date">التاريخ:</label>
-                    <input type="date" id="date" name="date" value="{{ old('date', date('Y-m-d')) }}" required>
+                    <input type="date" id="date" name="date" value="{{ old('date', now()->subDay()->toDateString()) }}" required>
                 </div>
 
                 <div class="custom-form-group half-width" style="flex: 1;">
@@ -90,30 +90,31 @@
         </form>
     </div>
 
-    <h2>سجل التحويلات بين الحسابات</h2>
+    <h2 class="section-heading">سجل التحويلات بين الحسابات</h2>
 
-    <form method="GET" action="{{ route('account_transfer.index') }}" style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
-        <div style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-size:13px; font-weight:600;">من تاريخ:</label>
-            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
-                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+    <form method="GET" action="{{ route('account_transfer.index') }}" class="filter-bar-card">
+        <div class="filter-field">
+            <label>من تاريخ:</label>
+            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}">
         </div>
-        <div style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-size:13px; font-weight:600;">إلى تاريخ:</label>
-            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}"
-                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        <div class="filter-field">
+            <label>إلى تاريخ:</label>
+            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}">
         </div>
-        <button type="submit" class="btn btn-primary" style="padding:8px 20px; border-radius:6px;">
-            <i class="fa-solid fa-search"></i> بحث
-        </button>
-        @if(!empty($searched))
-            <a href="{{ route('account_transfer.index') }}" class="btn btn-secondary" style="padding:8px 16px; border-radius:6px; text-decoration:none;">
-                <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
-            </a>
-        @endif
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-search"></i> بحث
+            </button>
+            @if(!empty($searched))
+                <a href="{{ route('account_transfer.index') }}" class="btn btn-secondary">
+                    <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
+                </a>
+            @endif
+        </div>
     </form>
 
     <input type="text" class="search-input" placeholder="بحث في التحويلات..." onkeyup="searchTable(this, 'transfers-table')">
+    <div class="tables-container">
     <table id="transfers-table">
         <thead>
             <tr>
@@ -150,6 +151,7 @@
             @endforelse
         </tbody>
     </table>
+    </div>
 
     <script>
         function updateAccountBalance(type) {

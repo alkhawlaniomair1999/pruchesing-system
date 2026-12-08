@@ -121,8 +121,8 @@
             <h3> انا الموقع ادناه: {{ $emps->name_emp }}</h3>
         </div>
         <div class="row">
-            <h3>استلمت من مطعم الجمار الرابع مبلغ وقدره صرافة : {{ $dis->bank }} ونقدا :
-                {{ $emps->salary - ($dis->slf + $dis->absence * ($emps->salary / 30) + $dis->discount + $dis->bank) }}
+            <h3>استلمت من مطعم الجمار الرابع مبلغ وقدره صرافة : {{ number_format((float) $dis->bank, 2) }} ونقدا :
+                {{ number_format((float) ($emps->salary - ($dis->slf + $dis->absence * ($emps->salary / 30) + $dis->discount + $dis->bank)), 2) }}
             </h3>
         </div>
         <div class="row">

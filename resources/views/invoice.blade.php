@@ -45,11 +45,11 @@
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="invoice_date">تاريخ الفاتورة:</label>
-                    <input type="date" id="invoice_date" name="invoice_date" required>
+                    <input type="date" id="invoice_date" name="invoice_date" value="{{ old('invoice_date', now()->subDay()->toDateString()) }}" required>
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="supply_date">تاريخ التوريد:</label>
-                    <input type="date" id="supply_date" name="supply_date">
+                    <input type="date" id="supply_date" name="supply_date" value="{{ old('supply_date', now()->subDay()->toDateString()) }}">
                 </div>
             </div>
             <div class="custom-form-group">
@@ -57,10 +57,10 @@
             </div>
         </form>
     </div>
-    <br><br>
-    <h2>جدول عرض البيانات</h2>
+    <h2 class="section-heading">جدول عرض البيانات</h2>
     <input type="text" class="search-input" placeholder="بحث في الفواتير الضريبية..."
         onkeyup="searchTable(this, 'invoice-table')">
+    <div class="tables-container">
     <table id="invoice-table">
         <thead>
             <tr>
@@ -77,7 +77,13 @@
         <tbody>
             @if (isset($invoices))
                 @foreach ($invoices as $invoice)
-                    <tr>
+                    <tr data-id="{{ $invoice->id }}"
+                        data-customer-name="{{ $invoice->customer_name }}"
+                        data-tax-id="{{ $invoice->tax_id }}"
+                        data-address="{{ $invoice->address }}"
+                        data-phone-number="{{ $invoice->phone_number }}"
+                        data-invoice-date="{{ $invoice->invoice_date }}"
+                        data-supply-date="{{ $invoice->supply_date }}">
                         <td>{{ $invoice->id }}</td>
                         <td>{{ $invoice->customer_name }}</td>
                         <td>{{ $invoice->tax_id }}</td>
@@ -86,16 +92,16 @@
                         <td>{{ $invoice->invoice_date }}</td>
                         <td>{{ $invoice->supply_date }}</td>
                         <td class="action-buttons">
-                            <button class="edit-btn" onclick="openModal(this)">تعديل<i
+                            <button type="button" class="edit-btn" onclick="openModal(this)">تعديل <i
                                     class="fa-solid fa-pen-to-square"></i></button>
-                            <button class="delete-btn"
-                                onclick="confirmDelete({{ $invoice->id }},'/invoices/destroy/')">حذف<i
+                            <button type="button" class="delete-btn"
+                                onclick="confirmDelete({{ $invoice->id }},'/invoices/destroy/')">حذف <i
                                     class="fa-solid fa-trash"></i></button>
-                            <button class="btn btn-success"
+                            <button type="button" class="btn btn-success"
                                 onclick="window.location.href='/invoices/print/{{ $invoice->id }}'">
                                 طباعة <i class="fa-solid fa-print"></i>
                             </button>
-                            <button class="btn btn-primary"
+                            <button type="button" class="btn btn-primary"
                                 onclick="window.location.href='/invoices/show/{{ $invoice->id }}'">
                                 تفاصيل <i class="fa-solid fa-pen-to-square"></i>
                             </button>
@@ -105,6 +111,7 @@
             @endif
         </tbody>
     </table>
+    </div>
 
     <!-- HTML للنموذج المنبثق -->
     <div id="editModal" class="modal">
@@ -114,28 +121,28 @@
             <form id="editForm" action="{{ route('invoices.update') }}" method="POST">
                 @csrf
                 <div class="custom-form-fields">
-                    <input type="text" id="id" name="id" style="display: none;">
-                    <div class="custom-form-group third-width">
+                    <input type="hidden" id="edit_invoice_id" name="id">
+                    <div class="custom-form-group half-width">
                         <label for="edit_customer_name">اسم العميل:</label>
                         <input type="text" id="edit_customer_name" name="customer_name" required>
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_tax_id">الرقم الضريبي:</label>
                         <input type="number" id="edit_tax_id" name="tax_id" required>
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_address">العنوان:</label>
                         <input type="text" id="edit_address" name="address">
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_phone_number">رقم الجوال:</label>
                         <input type="number" id="edit_phone_number" name="phone_number">
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_invoice_date">تاريخ الفاتورة:</label>
                         <input type="date" id="edit_invoice_date" name="invoice_date" required>
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_supply_date">تاريخ التوريد:</label>
                         <input type="date" id="edit_supply_date" name="supply_date">
                     </div>
@@ -150,17 +157,15 @@
         let currentRow;
 
         function openModal(button) {
-            currentRow = button.parentElement.parentElement;
-            const cells = currentRow.getElementsByTagName('td');
-            document.getElementById('id').value = cells[0].innerText;
-            document.getElementById('edit_customer_name').value = cells[1].innerText;
-            document.getElementById('edit_tax_id').value = cells[2].innerText;
-            document.getElementById('edit_address').value = cells[3].innerText;
-            document.getElementById('edit_phone_number').value = cells[4].innerText;
-            const dateText = cells[5].innerText;
-            document.getElementById('edit_invoice_date').value = dateText;
-            const dateText2 = cells[6].innerText;
-            document.getElementById('edit_supply_date').value = dateText2;
+            currentRow = button.closest('tr');
+            if (!currentRow) return;
+            document.getElementById('edit_invoice_id').value = currentRow.dataset.id || '';
+            document.getElementById('edit_customer_name').value = currentRow.dataset.customerName || '';
+            document.getElementById('edit_tax_id').value = currentRow.dataset.taxId || '';
+            document.getElementById('edit_address').value = currentRow.dataset.address || '';
+            document.getElementById('edit_phone_number').value = currentRow.dataset.phoneNumber || '';
+            document.getElementById('edit_invoice_date').value = currentRow.dataset.invoiceDate || '';
+            document.getElementById('edit_supply_date').value = currentRow.dataset.supplyDate || '';
             document.getElementById('editModal').style.display = 'block';
         }
 

@@ -7,64 +7,6 @@
     تقارير
 @endsection
 @section('main')
-    <style>
-.page-border {
-        border: 5px solid #000; /* تحديد الحدود بعرض 5 بكسل */
-        padding: 15px; /* مسافة داخلية بين الحدود والمحتوى */
-        margin: 10px auto; /* ضبط الهوامش */
-        width: 100%;
-        box-sizing: border-box; /* ضمان احتساب الحواف مع الحجم الكلي */
-    }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #000;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-        }
-
-        .company-info {
-            width: 45%;
-        }
-
-        .company-info-right {
-            text-align: right;
-            direction: rtl;
-        }
-
-        .company-info-left {
-            text-align: left;
-            direction: ltr;
-        }
-
-        .logo {
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .logo img {
-            max-width: 120px;
-            height: auto;
-        }
-
-        .dept-header th {
-            background-color: #2c3e50 !important;
-            color: #ffffff !important;
-            font-size: 16px;
-            text-align: center;
-            padding: 10px;
-        }
-
-        .dept-total th {
-            background-color: #e9ecef !important;
-            color: #1a252f !important;
-            font-weight: bold;
-            border-top: 2px solid #2c3e50;
-            border-bottom: 2px solid #2c3e50;
-        }
-    </style>
     <button class="print_btn" onclick="generatePDF()">طباعة<i class="fa-solid fa-print"></i></button>
     <button class="print_btn" style="background-color: #28a745;" onclick="exportTableToExcel('monthly-tax-table', 'تقرير_شهري_بدون_ضريبة_{{ $month }}_{{ $year }}')">
         أكسل <i class="fa-solid fa-file-excel"></i>
@@ -122,7 +64,7 @@
                                 @php
                                     $deptTotal += $total;
                                 @endphp
-                                <td>{{ $total }}</td>
+                                <td>{{ number_format((float) $total, 2) }}</td>
                                 @if (isset($branches))
                                     @foreach ($branches as $b)
                                         @php
@@ -138,17 +80,17 @@
                                         @php
                                             $deptBranchTotals[$b->id] += $branchItemTotal;
                                         @endphp
-                                        <td>{{ $branchItemTotal }}</td>
+                                        <td>{{ number_format((float) $branchItemTotal, 2) }}</td>
                                     @endforeach
                                 @endif
                             </tr>
                         @endforeach
                         <tr class="dept-total">
                             <th>إجمالي {{ $dept->name }}</th>
-                            <th>{{ $deptTotal }}</th>
+                            <th>{{ number_format((float) $deptTotal, 2) }}</th>
                             @if (isset($branches))
                                 @foreach ($branches as $b)
-                                    <th>{{ $deptBranchTotals[$b->id] ?? 0 }}</th>
+                                    <th>{{ number_format((float) ($deptBranchTotals[$b->id] ?? 0), 2) }}</th>
                                 @endforeach
                             @endif
                         </tr>
@@ -167,7 +109,7 @@
                                     @endphp
                                 @endif
                             @endforeach
-                            <td>{{ $total }}</td>
+                            <td>{{ number_format((float) $total, 2) }}</td>
                             @if (isset($branches))
                                 @foreach ($branches as $b)
                                     @php
@@ -180,7 +122,7 @@
                                             @endphp
                                         @endif
                                     @endforeach
-                                    <td>{{ $total }}</td>
+                                    <td>{{ number_format((float) $total, 2) }}</td>
                                 @endforeach
                             @endif
                         </tr>
@@ -200,7 +142,7 @@
                             @endphp
                         @endforeach
                     @endif
-                    <th>{{ $total }}</th>
+                    <th>{{ number_format((float) $total, 2) }}</th>
                     @if (isset($branches))
                         @foreach ($branches as $b)
                             @php
@@ -215,7 +157,7 @@
                                     @endif
                                 @endforeach
                             @endif
-                            <th>{{ $total }}</th>
+                            <th>{{ number_format((float) $total, 2) }}</th>
                         @endforeach
                     @endif
                 </tr>

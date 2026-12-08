@@ -38,15 +38,15 @@
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="price">سعر الصنف:</label>
-                    <input type="float" id="price" name="price" required>
+                    <input type="number" step="0.01" id="price" name="price" required>
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="quantity">الكمية:</label>
-                    <input type="number" id="quantity" name="quantity" required>
+                    <input type="number" step="0.01" id="quantity" name="quantity" required>
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="discount"> الخصم:</label>
-                    <input type="float" id="discount" name="discount">
+                    <input type="number" step="0.01" id="discount" name="discount">
                 </div>
                 <div class="custom-form-group third-width">
                     <label for="tax"> الضريبة:</label>
@@ -61,13 +61,15 @@
             </div>
         </form>
     </div>
-    <br><br>
-    <h2>جدول عرض بيانات الفاتورة الضريبة رقم: {{ $invoice->id }}</h2>
-    <button class="print_btn" onclick="window.location.href='/invoices/print/{{ $invoice->id }}'">
-        طباعة <i class="fa-solid fa-print"></i>
-    </button>
+    <div class="section-header-strip">
+        <h2 class="section-heading">جدول عرض بيانات الفاتورة الضريبة رقم: {{ $invoice->id }}</h2>
+        <button type="button" class="print_btn" style="margin-bottom: 0;" onclick="window.location.href='/invoices/print/{{ $invoice->id }}'">
+            طباعة <i class="fa-solid fa-print"></i>
+        </button>
+    </div>
     <input type="text" class="search-input" placeholder="بحث في الفواتير الضريبية..."
         onkeyup="searchTable(this, 'invoice-table')">
+    <div class="tables-container">
     <table id="invoice-table">
         <thead>
             <tr>
@@ -87,35 +89,40 @@
         <tbody>
             @if (isset($invoice_details))
                 @foreach ($invoice_details as $invoice_detail)
-                    <tr>
+                    <tr data-id="{{ $invoice_detail->id }}"
+                        data-product-code="{{ $invoice_detail->product_code }}"
+                        data-product-name="{{ $invoice_detail->product_name }}"
+                        data-quantity="{{ number_format((float) $invoice_detail->quantity, 2, '.', '') }}"
+                        data-price="{{ number_format((float) $invoice_detail->price, 2, '.', '') }}"
+                        data-discount="{{ number_format((float) $invoice_detail->discount, 2, '.', '') }}"
+                        data-tax="{{ $invoice_detail->tax }}">
                         <td>{{ $invoice_detail->id }}</td>
                         <td>{{ $invoice_detail->product_code }}</td>
                         <td>{{ $invoice_detail->product_name }}</td>
-                        <td>{{ $invoice_detail->quantity }}</td>
-                        <td>{{ $invoice_detail->price }}</td>
-                        <td>{{ $invoice_detail->discount }}</td>
-                        <td>{{ $invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount }}</td>
+                        <td>{{ number_format((float) $invoice_detail->quantity, 2, '.', '') }}</td>
+                        <td>{{ number_format((float) $invoice_detail->price, 2, '.', '') }}</td>
+                        <td>{{ number_format((float) $invoice_detail->discount, 2, '.', '') }}</td>
+                        <td>{{ number_format((float) ($invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount), 2, '.', '') }}</td>
                         <td>{{ $invoice_detail->tax }}</td>
-                        <td>{{ $invoice_detail->tax == 'نعم' ? ($invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount) * 0.15 : 0 }}
-                        <td>{{ $invoice_detail->tax == 'نعم' ? $invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount + ($invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount) * 0.15 : $invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount }}
-                        </td>
-                        </td>
+                        <td>{{ number_format((float) ($invoice_detail->tax == 'نعم' ? ($invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount) * 0.15 : 0), 2, '.', '') }}</td>
+                        <td>{{ number_format((float) ($invoice_detail->tax == 'نعم' ? $invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount + ($invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount) * 0.15 : $invoice_detail->price * $invoice_detail->quantity - $invoice_detail->discount), 2, '.', '') }}</td>
                         <td class="action-buttons">
-                            <button class="edit-btn" onclick="openModal(this)">تعديل<i
+                            <button type="button" class="edit-btn" onclick="openModal(this)">تعديل <i
                                     class="fa-solid fa-pen-to-square"></i></button>
-                            <button class="delete-btn"
-                                onclick="confirmDelete({{ $invoice_detail->id }},'/invoices/destroy_detail/')">حذف<i
+                            <button type="button" class="delete-btn"
+                                onclick="confirmDelete({{ $invoice_detail->id }},'/invoices/destroy_detail/')">حذف <i
                                     class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 @endforeach
             @else
                 <tr>
-                    <td colspan="10">لا توجد بيانات لعرضها</td>
+                    <td colspan="11">لا توجد بيانات لعرضها</td>
                 </tr>
             @endif
         </tbody>
     </table>
+    </div>
 
     <!-- HTML للنموذج المنبثق -->
     <div id="editModal" class="modal">
@@ -125,30 +132,29 @@
             <form id="editForm" action="{{ route('invoices.update_detail') }}" method="POST">
                 @csrf
                 <div class="custom-form-fields">
-                    <input type="number" id="invoice_id" name="invoice_id" value="{{ $invoice->id }}"
-                        style="display: none;">
-                    <input type="number" id="id" name="id" style="display: none;">
-                    <div class="custom-form-group third-width">
+                    <input type="hidden" id="edit_invoice_id" name="invoice_id" value="{{ $invoice->id }}">
+                    <input type="hidden" id="edit_detail_id" name="id">
+                    <div class="custom-form-group half-width">
                         <label for="edit_product_name">اسم الصنف:</label>
                         <input type="text" id="edit_product_name" name="product_name" required>
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_product_code">كود الصنف:</label>
                         <input type="number" id="edit_product_code" name="product_code">
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_price">سعر الصنف:</label>
-                        <input type="float" id="edit_price" name="price" required>
+                        <input type="number" step="0.01" id="edit_price" name="price" required>
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_quantity">الكمية:</label>
-                        <input type="number" id="edit_quantity" name="quantity" required>
+                        <input type="number" step="0.01" id="edit_quantity" name="quantity" required>
                     </div>
-                    <div class="custom-form-group fourth-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_discount"> الخصم:</label>
-                        <input type="float" id="edit_discount" name="discount">
+                        <input type="number" step="0.01" id="edit_discount" name="discount">
                     </div>
-                    <div class="custom-form-group third-width">
+                    <div class="custom-form-group half-width">
                         <label for="edit_tax"> الضريبة:</label>
                         <select id="edit_tax" name="tax" required>
                             <option value="نعم">نعم</option>
@@ -166,15 +172,15 @@
         let currentRow;
 
         function openModal(button) {
-            currentRow = button.parentElement.parentElement;
-            const cells = currentRow.getElementsByTagName('td');
-            document.getElementById('id').value = cells[0].innerText;
-            document.getElementById('edit_product_name').value = cells[2].innerText;
-            document.getElementById('edit_product_code').value = cells[1].innerText;
-            document.getElementById('edit_price').value = cells[4].innerText;
-            document.getElementById('edit_quantity').value = cells[3].innerText;
-            document.getElementById('edit_discount').value = cells[5].innerText;
-            document.getElementById('edit_tax').value = cells[7].innerText;
+            currentRow = button.closest('tr');
+            if (!currentRow) return;
+            document.getElementById('edit_detail_id').value = currentRow.dataset.id || '';
+            document.getElementById('edit_product_name').value = currentRow.dataset.productName || '';
+            document.getElementById('edit_product_code').value = currentRow.dataset.productCode || '';
+            document.getElementById('edit_price').value = currentRow.dataset.price || '';
+            document.getElementById('edit_quantity').value = currentRow.dataset.quantity || '';
+            document.getElementById('edit_discount').value = currentRow.dataset.discount || '0.00';
+            setSelectValue('edit_tax', currentRow.dataset.tax || 'نعم');
             document.getElementById('editModal').style.display = 'block';
         }
 

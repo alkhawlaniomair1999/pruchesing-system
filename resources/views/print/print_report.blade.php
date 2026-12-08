@@ -89,13 +89,13 @@
                                     <td>{{ $e->name_emp }}</td>
                                     <td>{{ $e->branch }}</td>
                                     <td>{{ $e->country }}</td>
-                                    <td>{{ $e->salary }}</td>
-                                    <td>{{ $d->slf }}</td>
-                                    <td>{{ $d->absence }}</td>
-                                    <td>{{ $d->discount }}</td>
-                                    <td>{{ $e->salary - ($d->slf + $d->absence * ($e->salary / 30) + $d->discount) }}</td>
-                                    <td>{{ $d->bank }}</td>
-                                    <td>{{ $e->salary - ($d->slf + $d->absence * ($e->salary / 30) + $d->discount + $d->bank) }}
+                                    <td>{{ number_format((float) $e->salary, 2) }}</td>
+                                    <td>{{ number_format((float) $d->slf, 2) }}</td>
+                                    <td>{{ number_format((float) $d->absence, 2) }}</td>
+                                    <td>{{ number_format((float) $d->discount, 2) }}</td>
+                                    <td>{{ number_format((float) ($e->salary - ($d->slf + $d->absence * ($e->salary / 30) + $d->discount)), 2) }}</td>
+                                    <td>{{ number_format((float) $d->bank, 2) }}</td>
+                                    <td>{{ number_format((float) ($e->salary - ($d->slf + $d->absence * ($e->salary / 30) + $d->discount + $d->bank)), 2) }}
                                     </td>
                                 </tr>
                             @endif

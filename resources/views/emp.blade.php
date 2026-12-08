@@ -6,22 +6,6 @@
 @section('page')
     الموظفين
 @endsection
-<style>
-    .sBtn {
-        background-color: #f44336;
-        color: white;
-        padding: 5px 20px;
-        font-size: 1.3em;
-        font-style: bold;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-    }
-
-    .sBtn:hover {
-        background-color: #d32f2f;
-    }
-</style>
 
 @section('main')
     @if (session('success'))
@@ -61,11 +45,11 @@
                 </div>
                 <div class="custom-form-group third-width">
                     <label for="salary">الراتب</label>
-                    <input type="number" id="salary" name="salary" placeholder="الراتب" required>
+                    <input type="number" step="0.01" id="salary" name="salary" placeholder="الراتب" required>
                 </div>
                 <div class="custom-form-group third-width">
                     <label for="date_hirring">تاريخ التوظيف</label>
-                    <input type="date" id="date_hirring" name="date_hirring" placeholder="تاريخ التوظيف" required>
+                    <input type="date" id="date_hirring" name="date_hirring" value="{{ old('date_hirring', now()->subDay()->toDateString()) }}" placeholder="تاريخ التوظيف" required>
                 </div>
                 <div class="custom-form-group">
                     <button type="submit">تأكيد</button>
@@ -74,15 +58,21 @@
         </form>
     </div>
 
-    <!-- Employee Data Table -->
-    <div>
-        <h2>جدول عرض بيانات الموظفين</h2>
-        <button class="print_btn" onclick="window.location.href='{{ url('emps/print_report') }}'">طباعة<i
-                class="fa-solid fa-print"></i></button>
-        <button class="sBtn" onclick="confirmZeros('/emps/zeros')">تصفير الخصومات</button>
+    <div class="section-header-strip">
+        <h2 class="section-heading">جدول عرض بيانات الموظفين</h2>
+        <div class="btn-toolbar" style="margin-bottom: 0;">
+            <button type="button" class="print_btn" style="margin-bottom: 0;" onclick="window.location.href='{{ url('emps/print_report') }}'">
+                طباعة <i class="fa-solid fa-print"></i>
+            </button>
+            <button type="button" class="print_btn" style="background-color: #0d9488; margin-bottom: 0;" onclick="window.location.href='{{ route('emp_vacations.index') }}'">
+                إجازات الموظفين <i class="fa-solid fa-plane-departure"></i>
+            </button>
+            <button type="button" class="sBtn" onclick="confirmZeros('/emps/zeros')">تصفير الخصومات</button>
+        </div>
     </div>
     <input type="text" class="search-input" placeholder="بحث في الموظفين..."
         onkeyup="searchTable(this, 'employee-table')">
+    <div class="tables-container">
     <table id="employee-table">
         <thead>
             <tr>
@@ -97,39 +87,47 @@
         </thead>
         <tbody>
             @if (isset($emps) && !empty($emps))
+                @php
+                    $dissesMap = collect($disses ?? [])->keyBy('emp_id');
+                @endphp
                 @foreach ($emps as $d)
-                    @foreach ($disses as $dis)
-                        @if ($dis->emp_id == $d->id)
-                            <tr>
-                                <td>{{ $d->id }}</td>
-                                <td>{{ $d->name_emp }}</td>
-                                <td>{{ $d->branch }}</td>
-                                <td>{{ $d->country }}</td>
-                                <td>{{ $d->salary }}</td>
-                                <td>{{ $d->date_hirring }}</td>
-                                <td style="display: none">{{ $dis->slf }}</td>
-                                <td style="display: none">{{ $dis->absence }}</td>
-                                <td style="display: none">{{ $dis->discount }}</td>
-                                <td style="display: none">{{ $dis->bank }}</td>
-                                <td class="action-buttons">
-                                    <button class="edit-btn" onclick="openModal(this)">تعديل</button>
-                                    <button class="delete-btn"
-                                        onclick="confirmDelete({{ $d->id }},'/emps/destroy/')">حذف</button>
-                                    <button class="edit-btn" onclick="openModal2(this)">خصم</button>
-                                    <button class="btn btn-success"
-                                        onclick="window.location.href='{{ route('emps.print', $d->id) }}'">طباعه</button>
-                                </td>
-                            </tr>
-                        @endif
-                    @endforeach
+                    @php
+                        $dis = $dissesMap[$d->id] ?? null;
+                    @endphp
+                    <tr data-id="{{ $d->id }}"
+                        data-name="{{ $d->name_emp }}"
+                        data-branch="{{ $d->branch }}"
+                        data-country="{{ $d->country }}"
+                        data-salary="{{ number_format((float) $d->salary, 2, '.', '') }}"
+                        data-date-hirring="{{ $d->date_hirring }}"
+                        data-slf="{{ number_format((float) ($dis->slf ?? 0), 2, '.', '') }}"
+                        data-absence="{{ number_format((float) ($dis->absence ?? 0), 2, '.', '') }}"
+                        data-discount="{{ number_format((float) ($dis->discount ?? 0), 2, '.', '') }}"
+                        data-bank="{{ number_format((float) ($dis->bank ?? 0), 2, '.', '') }}">
+                        <td>{{ $d->id }}</td>
+                        <td>{{ $d->name_emp }}</td>
+                        <td>{{ $d->branch }}</td>
+                        <td>{{ $d->country }}</td>
+                        <td>{{ number_format((float) $d->salary, 2, '.', '') }}</td>
+                        <td>{{ $d->date_hirring }}</td>
+                        <td class="action-buttons">
+                            <button type="button" class="edit-btn" onclick="openModal(this)">تعديل</button>
+                            <button type="button" class="delete-btn"
+                                onclick="confirmDelete({{ $d->id }},'/emps/destroy/')">حذف</button>
+                            <button type="button" class="edit-btn" style="background-color:#d97706;" onclick="openModal2(this)">خصم</button>
+                            <button type="button" class="btn btn-success"
+                                onclick="window.location.href='{{ route('emps.print', $d->id) }}'">طباعة</button>
+                        </td>
+                    </tr>
                 @endforeach
             @else
                 <tr>
-                    <td colspan="10">لا توجد بيانات لعرضها</td>
+                    <td colspan="7" style="text-align:center;">لا توجد بيانات لعرضها</td>
                 </tr>
             @endif
         </tbody>
     </table>
+    </div>
     <div class="pagination" id="employee-pagination"></div>
     <!-- Modal for Editing Employee Data -->
     <div id="editModal" class="modal">
@@ -152,11 +150,11 @@
                         <label for="editCountry">الجنسية:</label>
                         <input type="text" id="editCountry" name="country" required>
                     </div>
-                    <div class="custom-form-group third-width">
+                    <div class="custom-form-group half-width">
                         <label for="editSalary">الراتب:</label>
-                        <input type="number" id="editSalary" name="salary" required>
+                        <input type="number" step="0.01" id="editSalary" name="salary" required>
                     </div>
-                    <div class="custom-form-group third-width">
+                    <div class="custom-form-group half-width">
                         <label for="editDateHirring">تاريخ التوظيف:</label>
                         <input type="date" id="editDateHirring" name="date_hirring" required>
                     </div>
@@ -170,30 +168,30 @@
     <div id="editModal2" class="modal">
         <div class="modal-content">
             <span class="close" onclick="closeModal2()">&times;</span>
-            <h2>تعديل بيانات الموظف</h2>
-            <form id="editForm" action="{{ route('emps.dis') }}" method="POST">
+            <h2>إدارة خصومات وسلف الموظف</h2>
+            <form id="editDiscountForm" action="{{ route('emps.dis') }}" method="POST">
                 @csrf
                 <div class="custom-form-fields">
-                    <input type="hidden" id="id" name="id">
+                    <input type="hidden" id="disEmpId" name="id">
                     <div class="custom-form-group full-width">
-                        <label for="name">اسم الموظف:</label>
-                        <input type="text" id="name" name="name_emp" disabled>
+                        <label for="disEmpName">اسم الموظف:</label>
+                        <input type="text" id="disEmpName" name="name_emp" disabled>
                     </div>
                     <div class="custom-form-group half-width">
-                        <label for="editslf">سلفه:</label>
-                        <input type="float" id="editslf" name="slf" required>
+                        <label for="editslf">سلفة:</label>
+                        <input type="number" step="0.01" id="editslf" name="slf" required>
                     </div>
                     <div class="custom-form-group half-width">
                         <label for="editabsence">غياب:</label>
-                        <input type="float" id="editabsence" name="absence" required>
+                        <input type="number" step="0.01" id="editabsence" name="absence" required>
                     </div>
                     <div class="custom-form-group half-width">
                         <label for="editdiscount">خصم:</label>
-                        <input type="float" id="editdiscount" name="discount" required>
+                        <input type="number" step="0.01" id="editdiscount" name="discount" required>
                     </div>
                     <div class="custom-form-group half-width">
                         <label for="editbank">مسلم صرافة:</label>
-                        <input type="float" id="editbank" name="bank" required>
+                        <input type="number" step="0.01" id="editbank" name="bank" required>
                     </div>
                 </div>
                 <div class="custom-form-group">
@@ -203,109 +201,30 @@
         </div>
     </div>
     <script>
-        // Toggle the display of the employee form
-        function toggleForm() {
-            var formContainer = document.querySelector('.custom-form-container');
-            var toggleButton = document.getElementById('toggleButton');
-            if (formContainer.style.display === 'none' || formContainer.style.display === '') {
-                formContainer.style.display = 'block';
-                toggleButton.innerText = '-';
-            } else {
-                formContainer.style.display = 'none';
-                toggleButton.innerText = '+';
-            }
-        }
-
-        // Search the table based on user input
-        function searchTable(input, tableId) {
-            var filter = input.value.toUpperCase();
-            var table = document.getElementById(tableId);
-            var tr = table.getElementsByTagName("tr");
-            for (var i = 1; i < tr.length; i++) {
-                var visible = false;
-                var tds = tr[i].getElementsByTagName("td");
-                for (var j = 0; j < tds.length; j++) {
-                    if (tds[j] && tds[j].innerText.toUpperCase().indexOf(filter) > -1) {
-                        visible = true;
-                        break;
-                    }
-                }
-                tr[i].style.display = visible ? "" : "none";
-            }
-        }
-
-        // Sort table rows based on a chosen column
-        function sortTable(n, tableId) {
-            var table, rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
-            table = document.getElementById(tableId);
-            switching = true;
-            // Set initial sorting direction to ascending:
-            dir = "asc";
-            while (switching) {
-                switching = false;
-                rows = table.rows;
-                // Loop through all rows (skip the header row)
-                for (i = 1; i < (rows.length - 1); i++) {
-                    shouldSwitch = false;
-                    x = rows[i].getElementsByTagName("td")[n];
-                    y = rows[i + 1].getElementsByTagName("td")[n];
-                    if (dir === "asc") {
-                        if (x.innerText.toLowerCase() > y.innerText.toLowerCase()) {
-                            shouldSwitch = true;
-                            break;
-                        }
-                    } else if (dir === "desc") {
-                        if (x.innerText.toLowerCase() < y.innerText.toLowerCase()) {
-                            shouldSwitch = true;
-                            break;
-                        }
-                    }
-                }
-                if (shouldSwitch) {
-                    rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
-                    switching = true;
-                    switchcount++;
-                } else {
-                    // If no switching occurred and the direction is "asc", set it to "desc" and run again.
-                    if (switchcount === 0 && dir === "asc") {
-                        dir = "desc";
-                        switching = true;
-                    }
-                }
-            }
-        }
-
-        // --- Modal Functions for Editing ---
-
-        // Open the editing modal and populate fields from the selected row.
         function openModal(button) {
-            var currentRow = button.parentElement.parentElement;
-            var cells = currentRow.getElementsByTagName('td');
-            // Assuming the order:
-            // 0: id_emp, 1: name_emp, 2: branch, 3: country, 4: salary, 5: date_hirring
-            document.getElementById('editEmpId').value = cells[0].innerText.trim();
-            document.getElementById('editNameEmp').value = cells[1].innerText.trim();
-            document.getElementById('editBranch').value = cells[2].innerText.trim();
-            document.getElementById('editCountry').value = cells[3].innerText.trim();
-            document.getElementById('editSalary').value = cells[4].innerText.trim();
-            document.getElementById('editDateHirring').value = cells[5].innerText.trim();
+            const currentRow = button.closest('tr');
+            if (!currentRow) return;
+            document.getElementById('editEmpId').value = currentRow.dataset.id || '';
+            document.getElementById('editNameEmp').value = currentRow.dataset.name || '';
+            document.getElementById('editBranch').value = currentRow.dataset.branch || '';
+            document.getElementById('editCountry').value = currentRow.dataset.country || '';
+            document.getElementById('editSalary').value = currentRow.dataset.salary || '';
+            document.getElementById('editDateHirring').value = currentRow.dataset.dateHirring || '';
             document.getElementById('editModal').style.display = 'block';
         }
 
         function openModal2(button) {
-            var currentRow = button.parentElement.parentElement;
-            var cells = currentRow.getElementsByTagName('td');
-            // Assuming the order:
-            document.getElementById('id').value = cells[0].innerText.trim();
-            document.getElementById('name').value = cells[1].innerText.trim();
-            document.getElementById('editslf').value = cells[6].innerText.trim();
-            document.getElementById('editabsence').value = cells[7].innerText.trim();
-            document.getElementById('editdiscount').value = cells[8].innerText.trim();
-            document.getElementById('editbank').value = cells[9].innerText.trim();
+            const currentRow = button.closest('tr');
+            if (!currentRow) return;
+            document.getElementById('disEmpId').value = currentRow.dataset.id || '';
+            document.getElementById('disEmpName').value = currentRow.dataset.name || '';
+            document.getElementById('editslf').value = currentRow.dataset.slf || '0.00';
+            document.getElementById('editabsence').value = currentRow.dataset.absence || '0.00';
+            document.getElementById('editdiscount').value = currentRow.dataset.discount || '0.00';
+            document.getElementById('editbank').value = currentRow.dataset.bank || '0.00';
             document.getElementById('editModal2').style.display = 'block';
         }
 
-        // Close the editing modal.
         function closeModal() {
             document.getElementById('editModal').style.display = 'none';
         }
@@ -314,9 +233,6 @@
             document.getElementById('editModal2').style.display = 'none';
         }
 
-        // Confirm deletion of an employee record.
-        // The 'urlBase' parameter should be a URL string ending with a slash,
-        // so that appending the employee ID produces the correct route.
         function confirmDelete(id, urlBase) {
             if (confirm('هل أنت متأكد أنك تريد حذف هذا السجل؟')) {
                 window.location.href = urlBase + id;

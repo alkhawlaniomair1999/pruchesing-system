@@ -21,4 +21,23 @@ class Department extends Model
     {
         return $this->hasMany(items::class, 'department_id');
     }
+
+    /**
+     * تحديد ما إذا كان القسم مستثنى من تقارير قائمة الدخل والمخزون (مثل قسم مسحوبات ومصروفات مستحقة).
+     */
+    public static function isExcludedFromIncomeAndInventory(?int $id, ?string $name): bool
+    {
+        if ($id === 29) {
+            return true;
+        }
+
+        $trimmed = trim((string) $name);
+        if ($trimmed === '') {
+            return false;
+        }
+
+        return str_contains($trimmed, 'مسحوبات')
+            || str_contains($trimmed, 'مصروفات مستحقة')
+            || str_contains($trimmed, 'مصروفات مستحقه');
+    }
 }

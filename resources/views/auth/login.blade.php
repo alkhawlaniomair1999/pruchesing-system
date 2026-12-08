@@ -1,47 +1,80 @@
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <h2 class="auth-card-title">
+        <i class="fa-solid fa-shield-halved" style="margin-left: 6px; color: #2563eb;"></i>
+        تسجيل الدخول إلى النظام
+    </h2>
+
+    @if (session('status'))
+        <div class="auth-status-box">
+            {{ session('status') }}
+        </div>
+    @endif
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="auth-field">
+            <label for="email">البريد الإلكتروني</label>
+            <div class="auth-input-wrap">
+                <i class="fa-solid fa-envelope auth-input-icon"></i>
+                <input id="email" class="auth-input" type="email" name="email" value="{{ old('email') }}"
+                    required autofocus autocomplete="username" placeholder="example@domain.com">
+            </div>
+            @if ($errors->get('email'))
+                <ul class="auth-error-list">
+                    @foreach ($errors->get('email') as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="auth-field">
+            <label for="password">كلمة المرور</label>
+            <div class="auth-input-wrap">
+                <i class="fa-solid fa-lock auth-input-icon"></i>
+                <input id="password" class="auth-input has-toggle" type="password" name="password"
+                    required autocomplete="current-password" placeholder="أدخل كلمة المرور">
+                <button type="button" class="auth-pass-toggle" onclick="toggleLoginPassword()" aria-label="إظهار أو إخفاء كلمة المرور">
+                    <i id="loginPassIcon" class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+            @if ($errors->get('password'))
+                <ul class="auth-error-list">
+                    @foreach ($errors->get('password') as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <div class="auth-remember-row">
+            <label for="remember_me" class="auth-remember-label">
+                <input id="remember_me" type="checkbox" name="remember">
+                <span>تذكرني على هذا الجهاز</span>
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <!-- <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a> -->
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="auth-submit-btn">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>تسجيل الدخول</span>
+        </button>
     </form>
+
+    <script>
+        function toggleLoginPassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('loginPassIcon');
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
 </x-guest-layout>

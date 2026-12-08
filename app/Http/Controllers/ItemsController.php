@@ -23,10 +23,14 @@ class ItemsController extends Controller
     {
         try {
             $data = $request->category_name;
+            $unitPrice = $request->filled('unit_price') && (float) $request->unit_price >= 0
+                ? round((float) $request->unit_price, 4)
+                : null;
             $item = items::create([
                 'item' => $data,
                 'department_id' => $request->department_id,
                 'unit_id' => $request->unit_id ?: null,
+                'unit_price' => $unitPrice,
             ]);
 
             SystemOperation::create([
@@ -61,6 +65,11 @@ class ItemsController extends Controller
             }
             if ($request->has('unit_id')) {
                 $b1['unit_id'] = $request->unit_id ?: null;
+            }
+            if ($request->has('unit_price')) {
+                $b1['unit_price'] = ($request->unit_price !== null && $request->unit_price !== '')
+                    ? round((float) $request->unit_price, 4)
+                    : null;
             }
             items::where('id', $request->id)->update($b1);
 

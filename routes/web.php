@@ -5,21 +5,27 @@ use App\Http\Controllers\AccountTransferController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CasherController;
 use App\Http\Controllers\CasherProcController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DatabaseBackupController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DetailsController;
+use App\Http\Controllers\EmployeeVacationController;
 use App\Http\Controllers\EmpsController;
 use App\Http\Controllers\initController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\InvoiceOcrController;
 use App\Http\Controllers\InvoicesController;
 use App\Http\Controllers\ItemsController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\pdfController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PurchaseReturnController;
 use App\Http\Controllers\ReceiptsController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\SettingController;
-use App\Http\Controllers\UnitController;
+use App\Http\Controllers\SettlementDiscountController;
 use App\Http\Controllers\SuppliersController;
+use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,10 +33,7 @@ Route::get('/', function () {
     return view('auth.login');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -43,6 +46,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/details/store', [DetailsController::class, 'store'])->name('details.store');
     Route::post('/details/update', [DetailsController::class, 'update'])->name('details.update');
     Route::get('/details/destroy/{id}', [DetailsController::class, 'destroy'])->name('details.destroy');
+
+    // القراءة الذكية للفواتير من الصور بدون إنترنت مع التعلم التلقائي
+    Route::post('/details/ocr/extract', [InvoiceOcrController::class, 'extract'])->name('details.ocr.extract');
+    Route::post('/details/ocr/learn', [InvoiceOcrController::class, 'learn'])->name('details.ocr.learn');
+    Route::get('/details/ocr/aliases', [InvoiceOcrController::class, 'aliasesIndex'])->name('details.ocr.aliases');
+    Route::delete('/details/ocr/aliases/{id}', [InvoiceOcrController::class, 'destroyAlias'])->name('details.ocr.aliases.destroy');
+
+    // مرتجع المشتريات (فاتورة أو صنف)
+    Route::get('/purchase-returns', [PurchaseReturnController::class, 'index'])->name('purchase-returns.index');
+    Route::post('/purchase-returns/store', [PurchaseReturnController::class, 'store'])->name('purchase-returns.store');
+    Route::match(['delete', 'get'], '/purchase-returns/destroy/{id}', [PurchaseReturnController::class, 'destroy'])->name('purchase-returns.destroy');
     // الاصناف
     Route::post('/items', [ItemsController::class, 'store'])->name('items.store');
     Route::post('/items/update', [ItemsController::class, 'update'])->name('items.update');
@@ -78,9 +92,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/opreation_sys', [ReportsController::class, 'opreation_sys'])->name('reports.opreation_sys');
     Route::post('/reports/monthly_tax', [ReportsController::class, 'monthly_tax'])->name('reports.monthly_tax');
     Route::match(['get', 'post'], '/reports/supplier_statement', [ReportsController::class, 'supplier_statement'])->name('reports.supplier_statement');
+    Route::match(['get', 'post'], '/reports/suppliers_balances', [ReportsController::class, 'suppliers_balances'])->name('reports.suppliers_balances');
     Route::match(['get', 'post'], '/reports/tax_report', [ReportsController::class, 'tax_report'])->name('reports.tax_report');
     Route::match(['get', 'post'], '/reports/income_statement', [ReportsController::class, 'income_statement'])->name('reports.income_statement');
+    Route::match(['get', 'post'], '/reports/income_statement_summary', [ReportsController::class, 'income_statement_summary'])->name('reports.income_statement_summary');
+    Route::match(['get', 'post'], '/reports/income_statement_brief', [ReportsController::class, 'income_statement_brief'])->name('reports.income_statement_brief');
+    Route::match(['get', 'post'], '/reports/monthly_comparison', [ReportsController::class, 'monthly_comparison'])->name('reports.monthly_comparison');
     Route::match(['get', 'post'], '/reports/details_report', [ReportsController::class, 'details_report'])->name('reports.details_report');
+    Route::match(['get', 'post'], '/reports/accounts_movement', [ReportsController::class, 'accounts_movement'])->name('reports.accounts_movement');
 
     // الكاشير
     Route::post('/casher', [CasherController::class, 'store'])->name('casher.store');
@@ -118,6 +137,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/pay/destroy/{id}', [PayController::class, 'destroy'])->name('pay.destroy');
     Route::get('/pay/printpay/{id}', [PayController::class, 'printpay'])->name('pay.printpay');
 
+    // خصم سداد الفواتير
+    Route::get('/settlement-discounts', [SettlementDiscountController::class, 'index'])->name('settlement-discounts.index');
+    Route::post('/settlement-discounts/store', [SettlementDiscountController::class, 'store'])->name('settlement-discounts.store');
+    Route::post('/settlement-discounts/update', [SettlementDiscountController::class, 'update'])->name('settlement-discounts.update');
+    Route::match(['delete', 'get'], '/settlement-discounts/destroy/{id}', [SettlementDiscountController::class, 'destroy'])->name('settlement-discounts.destroy');
+
     // سند قبض
     Route::get('/receipt', [ReceiptsController::class, 'index'])->name('receipt.index');
     Route::post('/receipt/store', [ReceiptsController::class, 'store'])->name('receipt.store');
@@ -132,6 +157,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/emps/dis', [EmpsController::class, 'dis'])->name('emps.dis');
     Route::get('/emps/zeros', [EmpsController::class, 'zeros'])->name('emps.zeros');
     Route::get('/emps/print_report', [EmpsController::class, 'print_report'])->name('emps.print_report');
+
+    // إجازات الموظفين
+    Route::get('/emp-vacations', [EmployeeVacationController::class, 'index'])->name('emp_vacations.index');
+    Route::post('/emp-vacations/store', [EmployeeVacationController::class, 'store'])->name('emp_vacations.store');
+    Route::post('/emp-vacations/update', [EmployeeVacationController::class, 'update'])->name('emp_vacations.update');
+    Route::get('/emp-vacations/destroy/{id}', [EmployeeVacationController::class, 'destroy'])->name('emp_vacations.destroy');
 
     // الفواتير
     Route::get('/invoices', [InvoicesController::class, 'index'])->name('invoices.index');
@@ -162,6 +193,15 @@ Route::middleware('auth')->group(function () {
     // الإعدادات العامة
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::post('/settings/update', [SettingController::class, 'update'])->name('settings.update');
+
+    // النسخ الاحتياطي وتصدير واستيراد قاعدة البيانات
+    Route::get('/database-backup', [DatabaseBackupController::class, 'index'])->name('database.backup.index');
+    Route::post('/database-backup/create', [DatabaseBackupController::class, 'store'])->name('database.backup.store');
+    Route::post('/database-backup/export', [DatabaseBackupController::class, 'export'])->name('database.backup.export');
+    Route::get('/database-backup/download/{filename}', [DatabaseBackupController::class, 'download'])->name('database.backup.download');
+    Route::post('/database-backup/import', [DatabaseBackupController::class, 'import'])->name('database.backup.import');
+    Route::post('/database-backup/restore/{filename}', [DatabaseBackupController::class, 'restore'])->name('database.backup.restore');
+    Route::delete('/database-backup/{filename}', [DatabaseBackupController::class, 'destroy'])->name('database.backup.destroy');
 
 });
 

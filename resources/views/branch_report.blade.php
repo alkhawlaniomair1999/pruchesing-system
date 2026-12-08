@@ -96,7 +96,8 @@
             <thead>
                 <tr>
                     <th>التاريخ</th>
-                    <th>المبيعات</th>
+                    <th>المبيعات (ق.ض)</th>
+                    <th>المبيعات (ش.ض)</th>
                     <th>البنك</th>
                     <th>الكاش</th>
                     <th>المصروفات</th>
@@ -108,15 +109,19 @@
 
                 @if (isset($operations))
                     @foreach ($operations as $op)
+                        @php
+                            $net_total = round((float) $op->total_sum / 1.15, 2);
+                        @endphp
                         <tr>
 
                             <td>{{ $op->operation_date }}</td>
-                            <td>{{ $op->total_sum }}</td>
+                            <td>{{ number_format($net_total, 2) }}</td>
+                            <td>{{ number_format((float) $op->total_sum, 2) }}</td>
 
-                            <td>{{ $op->bank_sum }}</td>
-                            <td>{{ $op->cash_sum }}</td>
-                            <td>{{ $op->out_sum }}</td>
-                            <td>{{ $op->plus_sum }}</td>
+                            <td>{{ number_format((float) $op->bank_sum, 2) }}</td>
+                            <td>{{ number_format((float) $op->cash_sum, 2) }}</td>
+                            <td>{{ number_format((float) $op->out_sum, 2) }}</td>
+                            <td>{{ number_format((float) $op->plus_sum, 2) }}</td>
 
 
                         </tr>
@@ -132,11 +137,12 @@
             <tfoot>
                 <tr>
                     <th>الاجمالي:</th>
-                    <th>{{ $sum_total }}</th>
-                    <th>{{ $sum_bank }}</th>
-                    <th>{{ $sum_cash }}</th>
-                    <th>{{ $sum_out }}</th>
-                    <th>{{ $sum_plus }}</th>
+                    <th>{{ number_format(round((float) $sum_total / 1.15, 2), 2) }}</th>
+                    <th>{{ number_format((float) $sum_total, 2) }}</th>
+                    <th>{{ number_format((float) $sum_bank, 2) }}</th>
+                    <th>{{ number_format((float) $sum_cash, 2) }}</th>
+                    <th>{{ number_format((float) $sum_out, 2) }}</th>
+                    <th>{{ number_format((float) $sum_plus, 2) }}</th>
 
 
                 </tr>

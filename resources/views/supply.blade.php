@@ -33,11 +33,11 @@
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="price">المبلغ:</label>
-                    <input type="float" id="price" name="amount" required>
+                    <input type="number" step="0.01" id="price" name="amount" required>
                 </div>
                 <div class="custom-form-group third-width">
                     <label for="paymentType">نوع السند:</label>
-                    <select id="paymentType" name="payment_type" onchange="toggleAccountField()" required>
+                    <select id="paymentType" name="payment_type" required>
                         <option value="cash">نقد</option>
                         <option value="credit">آجل</option>
                     </select>
@@ -65,7 +65,7 @@
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="date">التاريخ:</label>
-                    <input type="date" id="date" name="date" required>
+                    <input type="date" id="date" name="date" value="{{ old('date', now()->subDay()->toDateString()) }}" required>
                 </div>
             </div>
             <div class="custom-form-group">
@@ -73,29 +73,28 @@
             </div>
         </form>
     </div>
-    <br><br>
-    <h2>جدول عرض البيانات</h2>
+    <h2 class="section-heading">جدول عرض البيانات</h2>
 
     {{-- شريط البحث بالتاريخ --}}
-    <form method="GET" action="{{ url()->current() }}" style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
-        <div style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-size:13px; font-weight:600;">من تاريخ:</label>
-            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
-                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+    <form method="GET" action="{{ url()->current() }}" class="filter-bar-card">
+        <div class="filter-field">
+            <label>من تاريخ:</label>
+            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}">
         </div>
-        <div style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-size:13px; font-weight:600;">إلى تاريخ:</label>
-            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}"
-                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        <div class="filter-field">
+            <label>إلى تاريخ:</label>
+            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}">
         </div>
-        <button type="submit" class="btn btn-primary" style="padding:8px 20px; border-radius:6px;">
-            <i class="fa-solid fa-search"></i> بحث
-        </button>
-        @if(!empty($searched))
-        <a href="{{ url()->current() }}" class="btn btn-secondary" style="padding:8px 16px; border-radius:6px; text-decoration:none;">
-            <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
-        </a>
-        @endif
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-search"></i> بحث
+            </button>
+            @if(!empty($searched))
+                <a href="{{ url()->current() }}" class="btn btn-secondary">
+                    <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
+                </a>
+            @endif
+        </div>
     </form>
 
     @if($searched && $proc->isEmpty())
@@ -103,6 +102,7 @@
     @endif
 
     <input type="text" class="search-input" placeholder="بحث في السندات..." onkeyup="searchTable(this, 'pro-table')">
+    <div class="tables-container">
     <table id="pro-table">
         <thead>
             <tr>
@@ -118,16 +118,22 @@
         </thead>
         <tbody>
             @if($searched)
+                @php
+                    $suppliersMap = collect($suppliers ?? [])->keyBy('id');
+                    $accountsMap = collect($accounts ?? [])->keyBy('id');
+                @endphp
                 @foreach ($proc as $p)
-                    <tr>
+                    <tr data-id="{{ $p->id }}"
+                        data-details="{{ $p->details }}"
+                        data-supplier-id="{{ $p->supplier_id }}"
+                        data-amount="{{ number_format((float) $p->amount, 2, '.', '') }}"
+                        data-payment-type="{{ $p->payment_type }}"
+                        data-account-id="{{ $p->account_name ?? '' }}"
+                        data-date="{{ $p->date }}">
                         <td>{{ $p->id }}</td>
                         <td>{{ $p->details }}</td>
-                        @foreach ($suppliers as $a)
-                            @if ($a->id == $p->supplier_id)
-                                <td>{{ $a->supplier }}</td>
-                            @endif
-                        @endforeach
-                        <td>{{ $p->amount }}</td>
+                        <td>{{ $suppliersMap[$p->supplier_id]->supplier ?? '-' }}</td>
+                        <td>{{ number_format((float) $p->amount, 2, '.', '') }}</td>
                         <td>
                             @if ($p->payment_type === 'cash')
                                 نقداً
@@ -137,23 +143,15 @@
                                 غير محدد
                             @endif
                         </td>
-                        <td>
-                            @if (isset($accounts))
-                                @foreach ($accounts as $ac)
-                                    @if ($p->account_name == $ac->id)
-                                        {{ $ac->account }}
-                                    @endif
-                                @endforeach
-                            @endif
-                        </td>
+                        <td>{{ $accountsMap[$p->account_name]->account ?? '-' }}</td>
                         <td>{{ $p->date }}</td>
                         <td class="action-buttons">
-                            <button class="edit-btn" onclick="openModal(this)">تعديل<i
+                            <button type="button" class="edit-btn" onclick="openModal(this)">تعديل <i
                                     class="fa-solid fa-pen-to-square"></i></button>
-                            <button class="delete-btn"
-                                onclick="confirmDelete({{ $p->id }},'/supplier/deleteSupply/')">حذف<i
+                            <button type="button" class="delete-btn"
+                                onclick="confirmDelete({{ $p->id }},'/supplier/deleteSupply/')">حذف <i
                                     class="fa-solid fa-trash"></i></button>
-                            <button class="btn btn-success"
+                            <button type="button" class="btn btn-success"
                                 onclick="window.location.href='/supplier/printSupply/{{ $p->id }}'">
                                 طباعة <i class="fa-solid fa-print"></i>
                             </button>
@@ -170,6 +168,7 @@
             @endif
         </tbody>
     </table>
+    </div>
 
     <!-- HTML للنموذج المنبثق -->
     <div id="editModal" class="modal">
@@ -179,12 +178,12 @@
             <form id="editForm" action="{{ route('supplier.updateSupply') }}" method="POST">
                 @csrf
                 <div class="custom-form-fields">
-                    <input type="text" id="id" name="id" style="display: none;">
+                    <input type="hidden" id="editSupplyId" name="id">
                     <div class="custom-form-group full-width">
                         <label for="editDescription">التفصيل:</label>
                         <input type="text" id="editDescription" name="details" required>
                     </div>
-                    <div class="custom-form-group third-width">
+                    <div class="custom-form-group half-width">
                         <label for="editSupplier">المورد :</label>
                         <select id="editSupplier" name="supplier_id" required>
                             @if (isset($suppliers))
@@ -194,31 +193,30 @@
                             @endif
                         </select>
                     </div>
-                    <div class="custom-form-group third-width">
+                    <div class="custom-form-group half-width">
                         <label for="editAmount">المبلغ:</label>
-                        <input type="float" id="editAmount" name="amount" required>
+                        <input type="number" step="0.01" id="editAmount" name="amount" required>
                     </div>
-                    <div class="custom-form-group third-width">
-                        <label for="payType">نوع السند:</label>
-                        <select id="payType" name="payment_type" required>
+                    <div class="custom-form-group half-width">
+                        <label for="editPayType">نوع السند:</label>
+                        <select id="editPayType" name="payment_type" required>
                             <option value="cash">نقد</option>
                             <option value="credit">آجل</option>
                         </select>
                     </div>
-                    <div class="custom-form-group third-width" id="accountField">
+                    <div class="custom-form-group half-width" id="editAccountField" data-account-field="1">
                         <label for="editAccount">الحساب:</label>
-                        <select id="editAccount" name="account_name" required>
+                        <select id="editAccount" name="account_name">
                             @if (isset($accounts))
                                 @foreach ($accounts as $d1)
-                                    <option value="{{ $d1->id }}">{{ $d1->account }}
-                                    </option>
+                                    <option value="{{ $d1->id }}">{{ $d1->account }}</option>
                                 @endforeach
                             @endif
                         </select>
                     </div>
-                    <div class="custom-form-group third-width">
-                        <label for="date">التاريخ:</label>
-                        <input type="date" id="date" name="date" required>
+                    <div class="custom-form-group half-width">
+                        <label for="editSupplyDate">التاريخ:</label>
+                        <input type="date" id="editSupplyDate" name="date" required>
                     </div>
                 </div>
                 <div class="custom-form-group">
@@ -231,54 +229,25 @@
         let currentRow;
 
         function openModal(button) {
-            currentRow = button.parentElement.parentElement;
-            const cells = currentRow.getElementsByTagName('td');
-            document.getElementById('id').value = cells[0].innerText;
-            document.getElementById('editDescription').value = cells[1].innerText;
-            const itemText = cells[2].innerText;
-            const itemSelect = document.getElementById('editSupplier');
-            for (let i = 0; i < itemSelect.options.length; i++) {
-                if (itemSelect.options[i].text === itemText) {
-                    itemSelect.selectedIndex = i;
-                    break;
-                }
-            }
-            document.getElementById('editAmount').value = cells[3].innerText;
-            const payTypeText = cells[4].innerText;
-            const payTypeSelect = document.getElementById('payType');
-            for (let i = 0; i < payTypeSelect.options.length; i++) {
-                if (payTypeSelect.options[i].text === payTypeText) {
-                    payTypeSelect.selectedIndex = i;
-                    break;
-                }
-            }
+            currentRow = button.closest('tr');
+            if (!currentRow) return;
 
-            const accountText = cells[5].innerText;
-            const accountSelect = document.getElementById('editAccount');
-            for (let i = 0; i < accountSelect.options.length; i++) {
-                if (accountSelect.options[i].text === accountText) {
-                    accountSelect.selectedIndex = i;
-                    break;
-                }
+            document.getElementById('editSupplyId').value = currentRow.dataset.id || '';
+            document.getElementById('editDescription').value = currentRow.dataset.details || '';
+            setSelectValue('editSupplier', currentRow.dataset.supplierId || '');
+            document.getElementById('editAmount').value = currentRow.dataset.amount || '';
+            setSelectValue('editPayType', currentRow.dataset.paymentType || 'cash');
+            if (currentRow.dataset.accountId) {
+                setSelectValue('editAccount', currentRow.dataset.accountId);
             }
-            const dateText = cells[6].innerText;
-            document.getElementById('date').value = dateText;
-            // إظهار المودال
+            document.getElementById('editSupplyDate').value = currentRow.dataset.date || '';
+
             const modal = document.getElementById('editModal');
             modal.style.display = 'block';
-            // العثور على الفورم داخل المودال
-            let form = modal.querySelector('form');
-            if (form) {
-                // نفذ الدالة بعد التأكد من ضبط القيمة الجديدة للسلكت
-                toggleAccountFieldInForm(form);
 
-                // أضف مستمع للحدث عند تغيير الخيار
-                const paymentType = form.querySelector('[name="payment_type"]');
-                if (paymentType) {
-                    paymentType.addEventListener('change', function() {
-                        toggleAccountFieldInForm(form);
-                    });
-                }
+            const form = document.getElementById('editForm');
+            if (form) {
+                toggleAccountFieldInForm(form);
             }
         }
 
@@ -293,30 +262,25 @@
         }
 
         function toggleAccountFieldInForm(form) {
-            // هنا يجب التأكد من name الصحيح في فورم التعديل
-            var paymentType = form.querySelector('[name="payment_type"]');
-            // أو غيره حسب اسم السلكت في الفورم المنبثق
-            if (!paymentType) { // fallback إلى ID إذا لم يتم العثور على name
-                paymentType = document.getElementById('payType');
-            }
-            var accountField = form.querySelector('#accountField');
+            const paymentType = form.querySelector('[name="payment_type"]');
+            const accountField = form.querySelector('#accountField, #editAccountField, [data-account-field="1"]');
             if (!paymentType || !accountField) return;
 
+            const accountSelect = accountField.querySelector('select');
             if (paymentType.value === 'cash') {
                 accountField.style.display = '';
+                if (accountSelect) accountSelect.required = true;
             } else {
                 accountField.style.display = 'none';
+                if (accountSelect) accountSelect.required = false;
             }
         }
-        document.addEventListener('DOMContentLoaded', function() {
-            var forms = document.querySelectorAll('form');
 
-            forms.forEach(function(form) {
-                var paymentType = form.querySelector('[name="payment_type"]');
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('form').forEach(function(form) {
+                const paymentType = form.querySelector('[name="payment_type"]');
                 if (paymentType) {
-                    // نفذ عند التحميل لمطابقة الحالة الحالية
                     toggleAccountFieldInForm(form);
-                    // نفذ عند تغيير الاختيار
                     paymentType.addEventListener('change', function() {
                         toggleAccountFieldInForm(form);
                     });

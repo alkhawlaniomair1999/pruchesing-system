@@ -10,6 +10,10 @@ class details extends Model
 {
     use HasFactory;
 
+    public const CASHIER_ACCOUNT_ID = 0;
+
+    public const CASHIER_ACCOUNT_NAME = 'حساب كاشير';
+
     protected $fillable = ['detail', 'quantity', 'invoice_number', 'total', 'tax', 'price', 'payment_method', 'date', 'item_id', 'branch_id', 'account_id', 'supplier_id', 'updated_at', 'created_at'];
 
     public function item(): BelongsTo

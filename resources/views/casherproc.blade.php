@@ -44,24 +44,36 @@
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="total">الاجمالي:</label>
-                    <input type="float" id="total" name="total" required>
+                    <input type="number" step="0.01" id="total" name="total" required>
                 </div>
 
                 <div class="custom-form-group fourth-width">
                     <label for="cash">الكاش:</label>
-                    <input type="float" id="cash" name="cash" required>
+                    <input type="number" step="0.01" id="cash" name="cash" required>
+                </div>
+                <div class="custom-form-group fourth-width">
+                    <label for="box_account_id">الصندوق:</label>
+                    <select id="box_account_id" name="box_account_id" required>
+                        @if (isset($boxes))
+                            @foreach ($boxes as $box)
+                                <option value="{{ $box->id }}" data-branch-id="{{ $box->branch_id }}">
+                                    {{ $box->account }}
+                                </option>
+                            @endforeach
+                        @endif
+                    </select>
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="bank">البنك:</label>
-                    <input type="float" id="bank" name="bank" required>
+                    <input type="number" step="0.01" id="bank" name="bank" required>
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="out">المصروفات :</label>
-                    <input type="float" id="out" name="out" required>
+                    <input type="number" step="0.01" id="out" name="out" required>
                 </div>
                 <div class="custom-form-group fourth-width">
                     <label for="date">التاريخ:</label>
-                    <input type="date" id="date" name="date" required>
+                    <input type="date" id="date" name="date" value="{{ old('date', now()->subDay()->toDateString()) }}" required>
                 </div>
 
             </div>
@@ -71,28 +83,32 @@
             </div>
         </form>
     </div>
-    <h2>جدول عرض البيانات</h2>
+    <h2 class="section-heading">جدول عرض البيانات</h2>
 
     {{-- شريط البحث بالتاريخ --}}
-    <form method="GET" action="{{ url()->current() }}" style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
-        <div style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-size:13px; font-weight:600;">من تاريخ:</label>
-            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
-                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+    <form method="GET" action="{{ url()->current() }}" class="filter-bar-card">
+        <div class="filter-field">
+            <label>من تاريخ:</label>
+            <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}">
         </div>
-        <div style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-size:13px; font-weight:600;">إلى تاريخ:</label>
-            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}"
-                   style="padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+        <div class="filter-field">
+            <label>إلى تاريخ:</label>
+            <input type="date" name="date_to" value="{{ $dateTo ?? '' }}">
         </div>
-        <button type="submit" class="btn btn-primary" style="padding:8px 20px; border-radius:6px;">
-            <i class="fa-solid fa-search"></i> بحث
-        </button>
-        @if(!empty($searched))
-        <a href="{{ url()->current() }}" class="btn btn-secondary" style="padding:8px 16px; border-radius:6px; text-decoration:none;">
-            <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
-        </a>
-        @endif
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-search"></i> بحث
+            </button>
+            @if(empty($isDefaultYesterday))
+                <a href="{{ url()->current() }}" class="btn btn-secondary">
+                    <i class="fa-solid fa-rotate-left"></i> اليوم السابق (الافتراضي)
+                </a>
+            @else
+                <span class="filter-badge-info">
+                    <i class="fa-solid fa-calendar-day"></i> العرض الافتراضي: بيانات اليوم السابق ({{ $dateFrom }})
+                </span>
+            @endif
+        </div>
     </form>
 
     @if($searched && $casher_proc->isEmpty())
@@ -101,6 +117,7 @@
 
     <input type="text" class="search-input" placeholder="بحث في بيانات الكواشير..."
         onkeyup="searchTable(this, 'categories-table')">
+    <div class="tables-container">
     <table id="categories-table">
         <thead>
             <tr>
@@ -110,44 +127,53 @@
                 <th onclick="sortTable(3, 'categories-table')">الإجمالي</th>
                 <th onclick="sortTable(4, 'categories-table')">البنك</th>
                 <th onclick="sortTable(5, 'categories-table')">الكاش</th>
-                <th onclick="sortTable(6, 'categories-table')">المصروفات</th>
-                <th onclick="sortTable(7, 'categories-table')">عجز/زياده</th>
-                <th onclick="sortTable(8, 'categories-table')">التاريخ</th>
+                <th onclick="sortTable(6, 'categories-table')">الصندوق</th>
+                <th onclick="sortTable(7, 'categories-table')">المصروفات</th>
+                <th onclick="sortTable(8, 'categories-table')">عجز/زياده</th>
+                <th onclick="sortTable(9, 'categories-table')">التاريخ</th>
                 <th>العمليات</th>
             </tr>
         </thead>
         <tbody>
             @if($searched)
+                @php
+                    $cashersMap = collect($casher ?? [])->keyBy('id');
+                    $branchesMap = collect($branch ?? [])->keyBy('id');
+                @endphp
                 @foreach ($casher_proc as $d)
-                    <tr>
+                    @php
+                        $casherObj = $cashersMap[$d->casher_id] ?? null;
+                        $branchObj = $casherObj ? ($branchesMap[$casherObj->branch_id] ?? null) : null;
+                    @endphp
+                    <tr data-id="{{ $d->id }}"
+                        data-casher-id="{{ $d->casher_id }}"
+                        data-total="{{ number_format((float) $d->total, 2, '.', '') }}"
+                        data-bank="{{ number_format((float) $d->bank, 2, '.', '') }}"
+                        data-cash="{{ number_format((float) $d->cash, 2, '.', '') }}"
+                        data-box-id="{{ $d->box_account_id ?? '' }}"
+                        data-out="{{ number_format((float) $d->out, 2, '.', '') }}"
+                        data-date="{{ $d->date }}">
                         <td>{{ $d->id }}</td>
-                        @foreach ($casher as $i)
-                            @if ($i->id == $d->casher_id)
-                                <td>{{ $i->casher }}</td>
-                                @foreach ($branch as $b)
-                                    @if ($b->id == $i->branch_id)
-                                        <td>{{ $b->branch }}</td>
-                                    @endif
-                                @endforeach
-                            @endif
-                        @endforeach
-                        <td>{{ $d->total }}</td>
-                        <td>{{ $d->bank }}</td>
-                        <td>{{ $d->cash }}</td>
-                        <td>{{ $d->out }}</td>
-                        <td>{{ $d->plus }}</td>
+                        <td>{{ $casherObj->casher ?? '-' }}</td>
+                        <td>{{ $branchObj->branch ?? '-' }}</td>
+                        <td>{{ number_format((float) $d->total, 2, '.', '') }}</td>
+                        <td>{{ number_format((float) $d->bank, 2, '.', '') }}</td>
+                        <td>{{ number_format((float) $d->cash, 2, '.', '') }}</td>
+                        <td>{{ $d->boxAccount->account ?? '-' }}</td>
+                        <td>{{ number_format((float) $d->out, 2, '.', '') }}</td>
+                        <td>{{ number_format((float) $d->plus, 2, '.', '') }}</td>
                         <td>{{ $d->date }}</td>
                         <td class="action-buttons">
-                            <button class="edit-btn" onclick="openModal(this)">تعديل<i
+                            <button type="button" class="edit-btn" onclick="openModal(this)">تعديل <i
                                     class="fa-solid fa-pen-to-square"></i></button>
-                            <button class="delete-btn" onclick="confirmDelete({{ $d->id }})">حذف<i
+                            <button type="button" class="delete-btn" onclick="confirmDelete({{ $d->id }})">حذف <i
                                     class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 @endforeach
             @else
                 <tr>
-                    <td colspan="10" style="text-align:center; padding:30px; color:#888;">
+                    <td colspan="11" style="text-align:center; padding:30px; color:#888;">
                         <i class="fa-solid fa-calendar-days" style="font-size:24px; display:block; margin-bottom:8px;"></i>
                         يرجى تحديد الفترة الزمنية والضغط على "بحث" لعرض البيانات
                     </td>
@@ -155,6 +181,7 @@
             @endif
         </tbody>
     </table>
+    </div>
     <div class="pagination" id="categories-pagination"></div>
 
 
@@ -166,42 +193,51 @@
             <form id="editForm" action="{{ route('casher_proc.update') }}" method="POST">
                 @csrf
                 <div class="custom-form-fields">
-                    <input type="number" id="id" name="id" style="display: none;">
-                    <div class="custom-form-group third-width">
+                    <input type="hidden" id="editCasherProcId" name="id">
+                    <div class="custom-form-group half-width">
                         <label for="editCasher">الكاشير:</label>
                         <select id="editCasher" name="casher_id" required>
                             @if (isset($casher))
                                 @foreach ($casher as $ca)
                                     @foreach ($branch as $b)
                                         @if ($b->id == $ca->branch_id)
-                                            <option value="{{ $ca->id }}">{{ $ca->casher }} ({{ $b->branch }})
-                                            </option>
+                                            <option value="{{ $ca->id }}">{{ $ca->casher }} ({{ $b->branch }})</option>
                                         @endif
                                     @endforeach
                                 @endforeach
                             @endif
                         </select>
                     </div>
-                    <div class="custom-form-group full-width">
+                    <div class="custom-form-group half-width">
                         <label for="editTotal">الاجمالي:</label>
-                        <input type="float" id="editTotal" name="total" required>
+                        <input type="number" step="0.01" id="editTotal" name="total" required>
                     </div>
 
                     <div class="custom-form-group half-width">
                         <label for="editCash"> الكاش:</label>
-                        <input type="float" id="editCash" name="cash" required>
+                        <input type="number" step="0.01" id="editCash" name="cash" required>
+                    </div>
+                    <div class="custom-form-group half-width">
+                        <label for="editBoxAccount">الصندوق:</label>
+                        <select id="editBoxAccount" name="box_account_id" required>
+                            @if (isset($boxes))
+                                @foreach ($boxes as $box)
+                                    <option value="{{ $box->id }}">{{ $box->account }}</option>
+                                @endforeach
+                            @endif
+                        </select>
                     </div>
                     <div class="custom-form-group half-width">
                         <label for="editBank"> البنك:</label>
-                        <input type="float" id="editBank" name="bank" required>
+                        <input type="number" step="0.01" id="editBank" name="bank" required>
                     </div>
                     <div class="custom-form-group half-width">
                         <label for="editOut"> المصروفات:</label>
-                        <input type="float" id="editOut" name="out" required>
+                        <input type="number" step="0.01" id="editOut" name="out" required>
                     </div>
-                    <div class="custom-form-group third-width">
-                        <label for="date">التاريخ:</label>
-                        <input type="date" id="date" name="date" required>
+                    <div class="custom-form-group full-width">
+                        <label for="editDate">التاريخ:</label>
+                        <input type="date" id="editDate" name="date" required>
                     </div>
                 </div>
                 <div class="custom-form-group">
@@ -211,31 +247,59 @@
         </div>
     </div>
 
-    <!-- CSS للنموذج المنبثق -->
-
     <!-- JavaScript لفتح وإغلاق النموذج المنبثق -->
     <script>
         let currentRow; // متغير لتخزين الصف الحالي الذي يتم تعديله
 
-        // فتح النموذج المنبثق وتعبئة البيانات الحالية
-        function openModal(button) {
-            currentRow = button.parentElement.parentElement; // الحصول على الصف الحالي
-            const cells = currentRow.getElementsByTagName('td');
+        // اختيار الصندوق تلقائياً حسب اسم الكاشير عند تغييره
+        function syncBoxByCasher(casherSelectId, boxSelectId) {
+            const casherSelect = document.getElementById(casherSelectId);
+            const boxSelect = document.getElementById(boxSelectId);
+            if (!casherSelect || !boxSelect || casherSelect.selectedIndex < 0) return;
 
-            // تعبئة النموذج بالبيانات الحالية
-            document.getElementById('id').value = cells[0].innerText;
-            const itemText = cells[1].innerText;
-            const itemSelect = document.getElementById('editCasher');
-            for (let i = 0; i < itemSelect.options.length; i++) {
-                if (itemSelect.options[i].text === itemText) {
-                    itemSelect.selectedIndex = i;
-                    break;
+            const casherText = casherSelect.options[casherSelect.selectedIndex].text;
+            for (let i = 0; i < boxSelect.options.length; i++) {
+                const boxText = boxSelect.options[i].text;
+                if (casherText.includes('عمران') && boxText.includes('عمران')) {
+                    boxSelect.selectedIndex = i;
+                    return;
+                }
+                if ((casherText.includes('بسام') || casherText.includes('احمد') || casherText.includes('أحمد')) && boxText.includes('بسام')) {
+                    boxSelect.selectedIndex = i;
+                    return;
                 }
             }
-            document.getElementById('editTotal').value = cells[3].innerText;
-            document.getElementById('editCash').value = cells[5].innerText;
-            document.getElementById('editBank').value = cells[4].innerText;
-            document.getElementById('editOut').value = cells[6].innerText;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const casherSelect = document.getElementById('casher');
+            if (casherSelect) {
+                syncBoxByCasher('casher', 'box_account_id');
+                casherSelect.addEventListener('change', function() {
+                    syncBoxByCasher('casher', 'box_account_id');
+                });
+            }
+        });
+
+        // فتح النموذج المنبثق وتعبئة البيانات الحالية
+        function openModal(button) {
+            currentRow = button.closest('tr');
+            if (!currentRow) return;
+
+            document.getElementById('editCasherProcId').value = currentRow.dataset.id || '';
+            setSelectValue('editCasher', currentRow.dataset.casherId || '');
+            document.getElementById('editTotal').value = currentRow.dataset.total || '';
+            document.getElementById('editBank').value = currentRow.dataset.bank || '';
+            document.getElementById('editCash').value = currentRow.dataset.cash || '';
+
+            if (currentRow.dataset.boxId) {
+                setSelectValue('editBoxAccount', currentRow.dataset.boxId);
+            } else {
+                syncBoxByCasher('editCasher', 'editBoxAccount');
+            }
+
+            document.getElementById('editOut').value = currentRow.dataset.out || '';
+            document.getElementById('editDate').value = currentRow.dataset.date || '';
 
             document.getElementById('editModal').style.display = 'block';
         }
